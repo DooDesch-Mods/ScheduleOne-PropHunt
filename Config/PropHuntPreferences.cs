@@ -1,3 +1,4 @@
+using DooDesch.Localization;
 using MelonLoader;
 using UnityEngine;
 
@@ -64,81 +65,44 @@ namespace PropHunt.Config
             }
 
             _category = MelonPreferences.CreateCategory(CategoryId, "PropHunt");
-            _enabled = CreateEntry("Enabled", true, "Enabled", "Enable the PropHunt gamemode.");
-            _hideSeconds = CreateEntry("HideSeconds", 30, "Hiding phase (seconds)",
-                "How long hiders have to find a prop and hide while hunters are frozen.");
-            _huntSeconds = CreateEntry("HuntSeconds", 300, "Hunting phase (seconds)",
-                "How long hunters have to find every hider before the hiders win.");
-            _roundEndSeconds = CreateEntry("RoundEndSeconds", 15, "Scoreboard time (seconds)",
-                "How long the round-end scoreboard is shown before the safehouse (5-60).");
-            _playersPerHunter = CreateEntry("PlayersPerHunter", 4, "Players per hunter",
-                "Roughly one hunter is assigned for this many players (min one hunter). e.g. 5 = 1 hunter at 2-5 players, 2 at 6-10.");
-            _roundsBeforeSwap = CreateEntry("RoundsBeforeSwap", 1, "Rounds before role swap",
-                "How many rounds to play before rotating who hunts (round-robin).");
-            _hiderSpeedPercent = CreateEntry("HiderSpeedPercent", 90, "Hider speed (% of hunter)",
-                "Hiders move at this percent of hunter speed (70-100; 100 = same). Lower makes hiders easier to catch.");
-            _tagRange = CreateEntry("TagRange", 4f, "Melee catch range (metres)",
-                "How close a hunter must be to catch a hider with a MELEE weapon. Guns catch as far as they shoot, so this does not affect them.");
-            _hitsToCatch = CreateEntry("HitsToCatch", 2, "Prop HP per metre",
-                "Disguise HP scales with prop size: a prop needs round(largest dimension * this) hits to catch, capped by Max hider HP. Bigger props tank more shots.");
-            _hiderMaxHp = CreateEntry("HiderMaxHp", 4, "Max hider HP",
-                "The most HP any prop disguise can have. Size still scales HP (via Prop HP per metre) up to this cap.");
-            _maxPropChanges = CreateEntry("MaxPropChanges", 5, "Max prop changes per round",
-                "How many times a hider may (re)pick a prop each round. Each change resets their HP. 0 = unlimited.");
-            _maxDecoys = CreateEntry("MaxDecoys", 4, "Decoys per prop",
-                "How many decoys ([Q]) a hider may drop per prop (refills when they change prop) - static copies to mislead hunters. 0 = none. A whole round is capped at this many per prop change, so spare changes cannot turn into decoy spam.");
-            _concussCharges = CreateEntry("ConcussCharges", 1, "Concussions per prop",
-                "How many concussions ([G]) a hider may use per prop (refills when they change prop, like CoD Prop Hunt) - stuns nearby hunters. 0 = disabled.");
-            _feetDropCm = CreateEntry("FeetDropCm", 97, "Prop ground offset (cm)",
-                "Centimetres from a player's root down to their feet, which is where a disguise's underside is placed. " +
-                "Raise it if props hover, lower it if they sink into the floor.");
-            _concussRadius = CreateEntry("ConcussRadius", 7f, "Concussion radius (metres)",
-                "Hunters within this distance of the hider when they trigger a concussion get stunned.");
-            _tauntIntervalSeconds = CreateEntry("TauntIntervalSeconds", 30, "Taunt interval (seconds)",
-                "During hunting, every hider is forced to emit a reveal sound this often. 0 disables taunts.");
-            _playAreaRadius = CreateEntry("PlayAreaRadius", PlayAreaRadiusFactory, "Play-area radius (metres)",
-                "Radius of the round's play area around the host's position. Leaving it warns, then eliminates. " +
-                "While untouched it scales with the lobby: 50m up to ten players, 60m past that, plus 5m per further five.");
-            _caughtBehavior = CreateEntry("CaughtBehavior", "Spectator", "Caught behavior (default)",
-                "Default for the host setup screen. Spectator = a caught hider sits out till the round ends. Infection = a caught hider becomes a hunter.");
-            _roundStructure = CreateEntry("RoundStructure", "Continuous", "Round structure (default)",
-                "Default for the host setup screen. Continuous = auto-start the next round with swapped roles. Single = one round, then back to the hub.");
-            _timeOfDay = CreateEntry("TimeOfDay", 1200, "Time of day (HHMM)",
-                "World time locked during a round (progression frozen). 1200 = noon/day, 0100 = night.");
-            _hunterWeapon = CreateEntry("HunterWeapon", "pumpshotgun", "Hunter weapon",
-                "Item id given to each hunter at hunt start (e.g. pumpshotgun, m1911, machete). Empty = none.");
-            _friendlyFire = CreateEntry("FriendlyFire", true, "Friendly fire (hunters)",
-                "Whether hunters can knock each other down with friendly fire (ragdoll, never kill).");
-            _hunterHitsToDown = CreateEntry("HunterHitsToDown", 4, "Friendly hits to down",
-                "Friendly-fire hits a hunter takes before being knocked down (their HP).");
-            _hunterDownBaseSeconds = CreateEntry("HunterDownBaseSeconds", 3f, "Knockdown time (seconds)",
-                "How long a hunter is ragdolled when first knocked down.");
-            _hunterDownMaxSeconds = CreateEntry("HunterDownMaxSeconds", 10f, "Max knockdown time (seconds)",
-                "Cap on ragdoll time; each extra hit while down extends toward this.");
-            _concussStunSeconds = CreateEntry("ConcussStunSeconds", 2f, "Concussion stun time (seconds)",
-                "How long a concussion ([G]) knocks nearby hunters down (a short stun).");
-            _removeDecoysBetweenRounds = CreateEntry("RemoveDecoysBetweenRounds", true, "Clear decoys between rounds",
-                "Remove every dropped decoy at the end of a round. Off = decoys carry over into the next round.");
-            _allowRandomChange = CreateEntry("AllowRandomChange", true, "Allow random prop ([2])",
-                "Let hiders press [2] to become a random prop.");
-            _freeChangesInHiding = CreateEntry("FreeChangesInHiding", true, "Free changes while hiding",
-                "Prop changes during the hiding phase are unlimited; the Max-prop-changes limit applies only during the hunt.");
-            _freezeTime = CreateEntry("FreezeTime", true, "Freeze time of day",
-                "Lock the world clock during a round. Off = set the time at round start, then let it progress.");
-            _autoStartNextRound = CreateEntry("AutoStartNextRound", true, "Auto-start next round",
-                "After a round, automatically start the next one after a short safehouse pause. Off = the host starts each round manually. Can be toggled live in the phone app.");
-            _propRotationSeconds = CreateEntry("PropRotationSeconds", 0, "Prop rotation (seconds)",
-                "Force every hider into a NEW random prop this often during the hunt, so nobody can sit still in one perfect spot. 0 = off. Takes effect from the next round: the interval is frozen when a round starts, so a change mid-round would move the countdown grid under everyone.");
-            _propSizeCollision = CreateEntry("PropSizeCollision", true, "Hiders are prop-sized",
-                "A disguised hider physically shrinks to their prop, so a small prop fits under shelves and into corners a person cannot reach. Never larger than normal player size.");
+            _enabled = CreateEntry("Enabled", true, L10n.T("Enabled"), L10n.T("Enable the PropHunt gamemode."));
+            _hideSeconds = CreateEntry("HideSeconds", 30, L10n.T("Hiding phase (seconds)"), L10n.T("How long hiders have to find a prop and hide while hunters are frozen."));
+            _huntSeconds = CreateEntry("HuntSeconds", 300, L10n.T("Hunting phase (seconds)"), L10n.T("How long hunters have to find every hider before the hiders win."));
+            _roundEndSeconds = CreateEntry("RoundEndSeconds", 15, L10n.T("Scoreboard time (seconds)"), L10n.T("How long the round-end scoreboard is shown before the safehouse (5-60)."));
+            _playersPerHunter = CreateEntry("PlayersPerHunter", 4, L10n.T("Players per hunter"), L10n.T("Roughly one hunter is assigned for this many players (min one hunter). e.g. 5 = 1 hunter at 2-5 players, 2 at 6-10."));
+            _roundsBeforeSwap = CreateEntry("RoundsBeforeSwap", 1, L10n.T("Rounds before role swap"), L10n.T("How many rounds to play before rotating who hunts (round-robin)."));
+            _hiderSpeedPercent = CreateEntry("HiderSpeedPercent", 90, L10n.T("Hider speed (% of hunter)"), L10n.T("Hiders move at this percent of hunter speed (70-100; 100 = same). Lower makes hiders easier to catch."));
+            _tagRange = CreateEntry("TagRange", 4f, L10n.T("Melee catch range (metres)"), L10n.T("How close a hunter must be to catch a hider with a MELEE weapon. Guns catch as far as they shoot, so this does not affect them."));
+            _hitsToCatch = CreateEntry("HitsToCatch", 2, L10n.T("Prop HP per metre"), L10n.T("Disguise HP scales with prop size: a prop needs round(largest dimension * this) hits to catch, capped by Max hider HP. Bigger props tank more shots."));
+            _hiderMaxHp = CreateEntry("HiderMaxHp", 4, L10n.T("Max hider HP"), L10n.T("The most HP any prop disguise can have. Size still scales HP (via Prop HP per metre) up to this cap."));
+            _maxPropChanges = CreateEntry("MaxPropChanges", 5, L10n.T("Max prop changes per round"), L10n.T("How many times a hider may (re)pick a prop each round. Each change resets their HP. 0 = unlimited."));
+            _maxDecoys = CreateEntry("MaxDecoys", 4, L10n.T("Decoys per prop"), L10n.T("How many decoys ([Q]) a hider may drop per prop (refills when they change prop) - static copies to mislead hunters. 0 = none. A whole round is capped at this many per prop change, so spare changes cannot turn into decoy spam."));
+            _concussCharges = CreateEntry("ConcussCharges", 1, L10n.T("Concussions per prop"), L10n.T("How many concussions ([G]) a hider may use per prop (refills when they change prop, like CoD Prop Hunt) - stuns nearby hunters. 0 = disabled."));
+            _feetDropCm = CreateEntry("FeetDropCm", 97, L10n.T("Prop ground offset (cm)"), L10n.T("Centimetres from a player's root down to their feet, which is where a disguise's underside is placed. Raise it if props hover, lower it if they sink into the floor."));
+            _concussRadius = CreateEntry("ConcussRadius", 7f, L10n.T("Concussion radius (metres)"), L10n.T("Hunters within this distance of the hider when they trigger a concussion get stunned."));
+            _tauntIntervalSeconds = CreateEntry("TauntIntervalSeconds", 30, L10n.T("Taunt interval (seconds)"), L10n.T("During hunting, every hider is forced to emit a reveal sound this often. 0 disables taunts."));
+            _playAreaRadius = CreateEntry("PlayAreaRadius", PlayAreaRadiusFactory, L10n.T("Play-area radius (metres)"), L10n.T("Radius of the round's play area around the host's position. Leaving it warns, then eliminates. While untouched it scales with the lobby: 50m up to ten players, 60m past that, plus 5m per further five."));
+            _caughtBehavior = CreateEntry("CaughtBehavior", "Spectator", L10n.T("Caught behavior (default)"), L10n.T("Default for the host setup screen. Spectator = a caught hider sits out till the round ends. Infection = a caught hider becomes a hunter."));
+            _roundStructure = CreateEntry("RoundStructure", "Continuous", L10n.T("Round structure (default)"), L10n.T("Default for the host setup screen. Continuous = auto-start the next round with swapped roles. Single = one round, then back to the hub."));
+            _timeOfDay = CreateEntry("TimeOfDay", 1200, L10n.T("Time of day (HHMM)"), L10n.T("World time locked during a round (progression frozen). 1200 = noon/day, 0100 = night."));
+            _hunterWeapon = CreateEntry("HunterWeapon", "pumpshotgun", L10n.T("Hunter weapon"), L10n.T("Item id given to each hunter at hunt start (e.g. pumpshotgun, m1911, machete). Empty = none."));
+            _friendlyFire = CreateEntry("FriendlyFire", true, L10n.T("Friendly fire (hunters)"), L10n.T("Whether hunters can knock each other down with friendly fire (ragdoll, never kill)."));
+            _hunterHitsToDown = CreateEntry("HunterHitsToDown", 4, L10n.T("Friendly hits to down"), L10n.T("Friendly-fire hits a hunter takes before being knocked down (their HP)."));
+            _hunterDownBaseSeconds = CreateEntry("HunterDownBaseSeconds", 3f, L10n.T("Knockdown time (seconds)"), L10n.T("How long a hunter is ragdolled when first knocked down."));
+            _hunterDownMaxSeconds = CreateEntry("HunterDownMaxSeconds", 10f, L10n.T("Max knockdown time (seconds)"), L10n.T("Cap on ragdoll time; each extra hit while down extends toward this."));
+            _concussStunSeconds = CreateEntry("ConcussStunSeconds", 2f, L10n.T("Concussion stun time (seconds)"), L10n.T("How long a concussion ([G]) knocks nearby hunters down (a short stun)."));
+            _removeDecoysBetweenRounds = CreateEntry("RemoveDecoysBetweenRounds", true, L10n.T("Clear decoys between rounds"), L10n.T("Remove every dropped decoy at the end of a round. Off = decoys carry over into the next round."));
+            _allowRandomChange = CreateEntry("AllowRandomChange", true, L10n.T("Allow random prop ([2])"), L10n.T("Let hiders press [2] to become a random prop."));
+            _freeChangesInHiding = CreateEntry("FreeChangesInHiding", true, L10n.T("Free changes while hiding"), L10n.T("Prop changes during the hiding phase are unlimited; the Max-prop-changes limit applies only during the hunt."));
+            _freezeTime = CreateEntry("FreezeTime", true, L10n.T("Freeze time of day"), L10n.T("Lock the world clock during a round. Off = set the time at round start, then let it progress."));
+            _autoStartNextRound = CreateEntry("AutoStartNextRound", true, L10n.T("Auto-start next round"), L10n.T("After a round, automatically start the next one after a short safehouse pause. Off = the host starts each round manually. Can be toggled live in the phone app."));
+            _propRotationSeconds = CreateEntry("PropRotationSeconds", 0, L10n.T("Prop rotation (seconds)"), L10n.T("Force every hider into a NEW random prop this often during the hunt, so nobody can sit still in one perfect spot. 0 = off. Takes effect from the next round: the interval is frozen when a round starts, so a change mid-round would move the countdown grid under everyone."));
+            _propSizeCollision = CreateEntry("PropSizeCollision", true, L10n.T("Hiders are prop-sized"), L10n.T("A disguised hider physically shrinks to their prop, so a small prop fits under shelves and into corners a person cannot reach. Never larger than normal player size."));
             // Default ON. The sewer NPC that actually ruined rounds was the KING - he attacks on sight and wanders into
             // the safehouse where rounds start - and he is now always parked, with no setting. The goblin is a nuisance
             // rather than a threat, so removing it by default took away scenery for no gain.
-            _sewerGoblin = CreateEntry("SewerGoblin", true, "Allow the sewer goblin",
-                "Let the vanilla sewer goblin roam during a round. Turn it off if being robbed mid-hide bothers you. " +
-                "The sewer king is always removed either way.");
-            _musicTrack = CreateEntry("MusicTrack", "Sneak Ambience", "Round music track",
-                "The single game music track PropHunt plays continuously through every phase EXCEPT the hunt (lobby, hiding, round-end, safehouse). It fades out when the hunt starts (so hunters hear the whistles) and resumes at round end - it never restarts between phases. Empty = no music. Use the DEBUG 'phmusic' console command to list available track names.");
+            _sewerGoblin = CreateEntry("SewerGoblin", true, L10n.T("Allow the sewer goblin"), L10n.T("Let the vanilla sewer goblin roam during a round. Turn it off if being robbed mid-hide bothers you. The sewer king is always removed either way."));
+            _musicTrack = CreateEntry("MusicTrack", "Sneak Ambience", L10n.T("Round music track"), L10n.T("The single game music track PropHunt plays continuously through every phase EXCEPT the hunt (lobby, hiding, round-end, safehouse). It fades out when the hunt starts (so hunters hear the whistles) and resumes at round end - it never restarts between phases. Empty = no music. Use the DEBUG 'phmusic' console command to list available track names."));
             _customBlob = CreateEntry("CustomPresetBlob", "", "Custom preset (saved)",
                 "Internal: the last hosted custom settings, offered as a Custom preset next time. Managed automatically.");
             _customBase = CreateEntry("CustomPresetBase", "", "Custom preset base mode",

@@ -1,3 +1,4 @@
+using DooDesch.Localization;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -267,8 +268,8 @@ namespace PropHunt.Phone
                     views.Add(new SettingView
                     {
                         Key = d.Key,
-                        Label = d.Label,
-                        Hint = d.Hint,
+                        Label = L10n.T(d.Label),
+                        Hint = d.Hint == null ? null : L10n.T(d.Hint),
                         Category = d.Category,
                         Type = TypeName(d.Type),
                         Unit = d.Unit,
@@ -278,13 +279,34 @@ namespace PropHunt.Phone
                         Max = d.Max,
                         Step = d.Step <= 0 ? 1 : d.Step,
                         WholeNumbers = d.WholeNumbers,
-                        Options = d.Options ?? Array.Empty<string>(),
+                        Options = ShownOptions(d.Options),
                         Values = d.Values ?? d.Options ?? Array.Empty<string>(),
                     });
                 }
 
                 return views;
             }
+        }
+
+        /// <summary>The option names as the player reads them; the values behind them stay the English ids.</summary>
+        private static string[] ShownOptions(string[] options)
+        {
+            if (options == null) return Array.Empty<string>();
+            var shown = new string[options.Length];
+            for (int i = 0; i < options.Length; i++) shown[i] = L10n.T(options[i]);
+            return shown;
+        }
+
+        /// <summary>
+        /// A preset name as the phone shows it. The English name stays the id: the page sends back what it was shown,
+        /// and <see cref="ApplyPreset"/> accepts either form.
+        /// </summary>
+        internal static string PresetShown(string name)
+        {
+            if (string.IsNullOrEmpty(name)) return name;
+            const string custom = "Custom - ";
+            if (name.StartsWith(custom, StringComparison.Ordinal)) return L10n.T("Custom - {0}", L10n.T(name.Substring(custom.Length)));
+            return L10n.T(name);
         }
 
         private static string TypeName(SettingType t)
@@ -421,13 +443,13 @@ namespace PropHunt.Phone
                 if (c?.State?.Players == null) return list;
 
                 var players = new List<PlayerState>(c.State.Players.Values);
-                Award(list, players, "Top Hunter", p => p.CatchesMade, v => PropHunt.UI.Hud.Scoreboard.Count(v, "catch", "catches"));
+                Award(list, players, L10n.T("Top Hunter"), p => p.CatchesMade, PropHunt.UI.Hud.Scoreboard.CatchesText);
                 // A caught hider also carries SurvivedSeconds (how long they lasted), so only a hider still standing
                 // counts, as on the round-end card.
-                Award(list, players, "Survivor", p => p.Role == PlayerRole.Hider && !p.Eliminated ? p.SurvivedSeconds : 0,
-                      v => v.ToString(CultureInfo.InvariantCulture) + "s alive");
-                Award(list, players, "Trickster", p => p.DecoyBaits, v => PropHunt.UI.Hud.Scoreboard.Count(v, "decoy bait", "decoy baits"));
-                Award(list, players, "Shocker", p => p.StunsLanded, v => PropHunt.UI.Hud.Scoreboard.Count(v, "stun", "stuns"));
+                Award(list, players, L10n.T("Survivor"), p => p.Role == PlayerRole.Hider && !p.Eliminated ? p.SurvivedSeconds : 0,
+                      PropHunt.UI.Hud.Scoreboard.AliveText);
+                Award(list, players, L10n.T("Trickster"), p => p.DecoyBaits, PropHunt.UI.Hud.Scoreboard.DecoyBaitsText);
+                Award(list, players, L10n.T("Shocker"), p => p.StunsLanded, PropHunt.UI.Hud.Scoreboard.StunsText);
                 return list;
             }
         }
@@ -486,7 +508,7 @@ namespace PropHunt.Phone
             {
                 foreach (SettingPreset p in RoundPresets.Build())
                 {
-                    if (!string.Equals(p.Name, name, StringComparison.Ordinal)) continue;
+                    if (!string.Equals(p.Name, name, StringComparison.Ordinal) && !string.Equals(PresetShown(p.Name), name, StringComparison.Ordinal)) continue;
                     if (p.Values == null) return "error";
 
                     foreach (KeyValuePair<string, string> kv in p.Values) c.SetSetting(kv.Key, kv.Value);
@@ -524,7 +546,7 @@ namespace PropHunt.Phone
                 if (!string.IsNullOrEmpty(n)) return n;
             }
             catch { }
-            return "Player " + (steamId % 10000);
+            return L10n.T("Player {0}", steamId % 10000);
         }
 
         /// <summary>Sort order for the roster: hunters, then living hiders, then caught, then spectators.</summary>

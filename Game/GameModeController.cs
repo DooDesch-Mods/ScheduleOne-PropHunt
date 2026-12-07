@@ -1,3 +1,4 @@
+using DooDesch.Localization;
 using System;
 using System.Collections.Generic;
 using PropHunt.Catch;
@@ -371,8 +372,8 @@ namespace PropHunt.Game
 #if DEBUG
             // DEBUG-ONLY: the on-screen HIT/CAUGHT text is test feedback (the hunter's flash also reveals which props
             // are real hiders), so it ships only in Debug. In Release the HP bar + scoreboard carry the real info.
-            if (me == hunterId) SetFx(caught ? "CATCH!" : "HIT", new Color(0.3f, 1f, 0.5f));
-            if (me == victimId) SetFx(caught ? "CAUGHT!" : "HIT!", Color.red);
+            if (me == hunterId) SetFx(caught ? L10n.T("CATCH!") : L10n.T("HIT"), new Color(0.3f, 1f, 0.5f));
+            if (me == victimId) SetFx(caught ? L10n.T("CAUGHT!") : L10n.T("HIT!"), Color.red);
 #endif
         }
 
@@ -381,10 +382,10 @@ namespace PropHunt.Game
         internal void NotifyStunFx(ulong throwerId, Vector3 pos)
         {
             try { Taunt.TauntSounds.PlayFx(StunClips, pos, 0.85f); } catch { }
-            if (LocalId == throwerId) { SetFx("STUN!", Color.cyan); return; }
+            if (LocalId == throwerId) { SetFx(L10n.T("STUN!"), Color.cyan); return; }
             if (LocalRole == PlayerRole.Hunter)
             {
-                try { var lp = Player.Local; if (lp != null && Vector3.Distance(lp.transform.position, pos) <= _settings.ConcussRadius + 1f) SetFx("STUNNED!", new Color(1f, 0.4f, 1f)); }
+                try { var lp = Player.Local; if (lp != null && Vector3.Distance(lp.transform.position, pos) <= _settings.ConcussRadius + 1f) SetFx(L10n.T("STUNNED!"), new Color(1f, 0.4f, 1f)); }
                 catch { }
             }
         }
@@ -395,7 +396,7 @@ namespace PropHunt.Game
             try { Taunt.TauntSounds.PlayFx(DecoyClips, pos, 0.8f); } catch { }
 #if DEBUG
             // DEBUG-ONLY: telling the hunter "that was a DECOY" reveals decoys (a cheat in real play); Debug-only.
-            if (LocalId == hunterId) SetFx("DECOY!", Color.yellow);
+            if (LocalId == hunterId) SetFx(L10n.T("DECOY!"), Color.yellow);
 #endif
         }
 
@@ -1645,7 +1646,7 @@ namespace PropHunt.Game
                     SetLocalControl(false);
                     PropHunt.View.BodyCam.Start();   // third person, so you watch your own body drop and know you're down
                     ApplyRootFreeze();               // our CharacterController is still active and would drag the ragdoll forward
-                    SetFx("KNOCKED DOWN", new Color(0.95f, 0.55f, 0.2f));
+                    SetFx(L10n.T("KNOCKED DOWN"), new Color(0.95f, 0.55f, 0.2f));
                 }
                 else
                 {
@@ -1960,7 +1961,7 @@ namespace PropHunt.Game
         }
 
         /// <summary>Local cue for a forced prop rotation.</summary>
-        internal void NotifyRotation() => SetFx("PROPS ROTATED", new Color(0.55f, 0.85f, 1f));
+        internal void NotifyRotation() => SetFx(L10n.T("PROPS ROTATED"), new Color(0.55f, 0.85f, 1f));
 
         /// <summary>Size-based prop HP: bigger props take many more hits to catch (round(maxDim * HitsPerMetre), clamped).</summary>
         private int ComputeMaxHits(int propId)

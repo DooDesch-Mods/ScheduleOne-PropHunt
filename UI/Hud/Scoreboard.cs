@@ -1,3 +1,4 @@
+using DooDesch.Localization;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -87,14 +88,14 @@ namespace PropHunt.UI.Hud
             float y = 0f;
 
             // --- headline + subtitle ---
-            string headline = st.Winner == 0 ? "HUNTERS WIN" : st.Winner == 1 ? "HIDERS WIN" : "ROUND OVER";
+            string headline = st.Winner == 0 ? L10n.T("HUNTERS WIN") : st.Winner == 1 ? L10n.T("HIDERS WIN") : L10n.T("ROUND OVER");
             Color hc = st.Winner == 0 ? Theme.DangerText : st.Winner == 1 ? Theme.SuccessText : Theme.TextPrimary;
             var head = HudWidgets.Label(_content.transform, "headline", Theme.H1, hc, TextAnchor.UpperCenter, FontStyle.Bold);
             head.text = headline;
             FullRow(head, y, 38f); y += 42f;
             var report = new System.Text.StringBuilder("scoreboard: headline='").Append(headline).Append("' rows=");
             var sub = HudWidgets.Label(_content.transform, "sub", Theme.Caption, Theme.TextMuted, TextAnchor.UpperCenter, FontStyle.Bold);
-            sub.text = $"ROUND {st.RoundNumber}   -   {players.Count} PLAYERS";
+            sub.text = L10n.T("ROUND {0}   -   {1} PLAYERS", st.RoundNumber, players.Count);
             FullRow(sub, y, 16f); y += 26f;
 
             // --- award cards (horizontal row) ---
@@ -118,11 +119,11 @@ namespace PropHunt.UI.Hud
             // --- leaderboard header ---
             var hbar = HudWidgets.Pill(_content.transform, "lb_head", Theme.WithAlpha(Theme.BgElevated, 0.6f));
             TopLeft(hbar, 0f, y, ContentW, RowH);
-            HeaderCell("Player", CName, WName, TextAnchor.MiddleLeft, y);
-            HeaderCell("Role", CRole, WRole, TextAnchor.MiddleLeft, y);
-            HeaderCell("Catches", CCatch, WCatch, TextAnchor.MiddleRight, y);
-            HeaderCell("Survived", CSurv, WSurv, TextAnchor.MiddleRight, y);
-            HeaderCell("Score", CScore, WScore, TextAnchor.MiddleRight, y);
+            HeaderCell(L10n.T("Player"), CName, WName, TextAnchor.MiddleLeft, y);
+            HeaderCell(L10n.T("Role"), CRole, WRole, TextAnchor.MiddleLeft, y);
+            HeaderCell(L10n.T("Catches"), CCatch, WCatch, TextAnchor.MiddleRight, y);
+            HeaderCell(L10n.T("Survived"), CSurv, WSurv, TextAnchor.MiddleRight, y);
+            HeaderCell(L10n.T("Score"), CScore, WScore, TextAnchor.MiddleRight, y);
             y += RowH + 4f;
 
             // --- leaderboard rows ---
@@ -141,10 +142,10 @@ namespace PropHunt.UI.Hud
 
                 Color nameColor = isLocal ? Theme.TextPrimary : Theme.TextPrimary;
                 Cell(_content.transform, "rank", rank.ToString(), Theme.TextMuted, Theme.Body, TextAnchor.MiddleCenter, FontStyle.Bold, CRank, y, WRank, RowH);
-                Cell(_content.transform, "name", NameOf(p) + (isLocal ? "  (you)" : ""), nameColor, Theme.Body, TextAnchor.MiddleLeft, isLocal ? FontStyle.Bold : FontStyle.Normal, CName, y, WName, RowH);
+                Cell(_content.transform, "name", NameOf(p) + (isLocal ? "  " + L10n.T("(you)") : ""), nameColor, Theme.Body, TextAnchor.MiddleLeft, isLocal ? FontStyle.Bold : FontStyle.Normal, CName, y, WName, RowH);
                 RoleChip(p, CRole, y);
                 Cell(_content.transform, "catch", p.CatchesMade.ToString(), Theme.TextMuted, Theme.Body, TextAnchor.MiddleRight, FontStyle.Normal, CCatch, y, WCatch, RowH);
-                Cell(_content.transform, "surv", p.SurvivedSeconds + "s", Theme.TextMuted, Theme.Body, TextAnchor.MiddleRight, FontStyle.Normal, CSurv, y, WSurv, RowH);
+                Cell(_content.transform, "surv", L10n.T("{0}s", p.SurvivedSeconds), Theme.TextMuted, Theme.Body, TextAnchor.MiddleRight, FontStyle.Normal, CSurv, y, WSurv, RowH);
                 Cell(_content.transform, "score", p.SessScore.ToString(), Theme.TextPrimary, Theme.Body, TextAnchor.MiddleRight, FontStyle.Bold, CScore, y, WScore, RowH);
                 y += RowH;
             }
@@ -204,20 +205,23 @@ namespace PropHunt.UI.Hud
         private static List<Award> BuildAwards(List<PlayerState> players)
         {
             var list = new List<Award>();
-            AddAward(list, players, "Top Hunter", p => p.CatchesMade, v => Count(v, "catch", "catches"));
+            AddAward(list, players, L10n.T("Top Hunter"), p => p.CatchesMade, CatchesText);
             // NOT caught. SurvivedSeconds is also stamped at the moment a hider IS caught (it is how long they lasted),
             // so under the Spectator rule - where a caught hider keeps the Hider role and only gains Eliminated - the
             // player with the most seconds could be someone who died, and the table then called its own "Survivor"
             // Caught. If nobody lasted the round the award is simply absent, which is the truth.
-            AddAward(list, players, "Survivor",
-                     p => p.Role == PlayerRole.Hider && !p.Eliminated ? p.SurvivedSeconds : 0, v => $"{v}s alive");
-            AddAward(list, players, "Trickster", p => p.DecoyBaits, v => Count(v, "decoy bait", "decoy baits"));
-            AddAward(list, players, "Shocker", p => p.StunsLanded, v => Count(v, "stun", "stuns"));
+            AddAward(list, players, L10n.T("Survivor"),
+                     p => p.Role == PlayerRole.Hider && !p.Eliminated ? p.SurvivedSeconds : 0, AliveText);
+            AddAward(list, players, L10n.T("Trickster"), p => p.DecoyBaits, DecoyBaitsText);
+            AddAward(list, players, L10n.T("Shocker"), p => p.StunsLanded, StunsText);
             return list;
         }
 
-        /// <summary>"1 catch", "3 catches": the award line reads as English for a count of one.</summary>
-        internal static string Count(int v, string one, string many) => $"{v} {(v == 1 ? one : many)}";
+        // Award metric lines, one singular and one plural text per kind so each language can inflect them.
+        internal static string CatchesText(int v) => v == 1 ? L10n.T("{0} catch", v) : L10n.T("{0} catches", v);
+        internal static string AliveText(int v) => L10n.T("{0}s alive", v);
+        internal static string DecoyBaitsText(int v) => v == 1 ? L10n.T("{0} decoy bait", v) : L10n.T("{0} decoy baits", v);
+        internal static string StunsText(int v) => v == 1 ? L10n.T("{0} stun", v) : L10n.T("{0} stuns", v);
 
         private static void AddAward(List<Award> list, List<PlayerState> players, string title, Func<PlayerState, int> sel, Func<int, string> fmt)
         {
@@ -230,16 +234,16 @@ namespace PropHunt.UI.Hud
         {
             try { var gp = PlayerRegistry.Get(p.SteamId); if (gp != null) { var n = gp.PlayerName; if (!string.IsNullOrEmpty(n)) return n; } }
             catch { }
-            return "Player " + (p.SteamId % 10000);
+            return L10n.T("Player {0}", p.SteamId % 10000);
         }
 
         /// <summary>What this player was this round. Under Infection everyone caught ends the round as a Hunter, so a
         /// plain Role read labelled the whole table "Hunter" - WasHider is what still separates the two sides.</summary>
         private static string RoleShort(PlayerState p)
         {
-            if (p.Role == PlayerRole.Hunter) return p.WasHider ? "Caught" : "Hunter";
-            if (p.Role == PlayerRole.Hider) return p.Eliminated ? "Caught" : "Hider";
-            return "Spectator";
+            if (p.Role == PlayerRole.Hunter) return p.WasHider ? L10n.T("Caught") : L10n.T("Hunter");
+            if (p.Role == PlayerRole.Hider) return p.Eliminated ? L10n.T("Caught") : L10n.T("Hider");
+            return L10n.T("Spectator");
         }
 
         private static Color RoleColor(PlayerState p)

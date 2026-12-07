@@ -1,3 +1,4 @@
+using DooDesch.Localization;
 using System.Collections.Generic;
 using UnityEngine;
 using PropHunt.Game;
@@ -70,7 +71,7 @@ namespace PropHunt.Taunt
         private void Open()
         {
             // [0] = Default, then favourites (or the default clips if no favourites)
-            _labels = new List<string> { "Default" };
+            _labels = new List<string> { L10n.T("Default") };
             _sounds = new List<string> { null };
             foreach (var s in Taunt.TauntSounds.WheelOptions()) { _labels.Add(s); _sounds.Add(s); }
 
@@ -145,7 +146,7 @@ namespace PropHunt.Taunt
             GUI.Label(new Rect(cx - 220f, cy - 14f, 440f, 24f), Short(_labels[_highlight]), c);
             var hint = new GUIStyle(c) { fontSize = 12 };
             hint.normal.textColor = new Color(0.6f, 0.85f, 1f);
-            GUI.Label(new Rect(cx - 220f, cy + 12f, 440f, 18f), "move mouse - release [1] to set", hint);
+            GUI.Label(new Rect(cx - 220f, cy + 12f, 440f, 18f), L10n.T("move mouse - release [1] to set"), hint);
         }
 
         private static string Short(string s) => string.IsNullOrEmpty(s) ? "?" : (s.Length > 22 ? s.Substring(0, 22) : s);

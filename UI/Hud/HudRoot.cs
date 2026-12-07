@@ -1,3 +1,4 @@
+using DooDesch.Localization;
 using UnityEngine;
 using UnityEngine.UI;
 using S1API.UI;
@@ -164,7 +165,7 @@ namespace PropHunt.UI.Hud
             HudWidgets.Place(_helpPanel, 0.5f, 0.5f, 0f, 0f, 620f, 580f);   // tall enough for HIDER + HUNTER + SPECTATOR without crowding
             var helpTitle = HudWidgets.Label(_helpPanel.transform, "title", Theme.H2, Theme.TextPrimary, TextAnchor.UpperCenter, FontStyle.Bold);
             HudWidgets.Place(helpTitle, 0.5f, 1f, 0f, -16f, 580f, 28f);
-            helpTitle.text = "PropHunt - Controls";
+            helpTitle.text = L10n.T("PropHunt - Controls");
             _helpBody = HudWidgets.Label(_helpPanel.transform, "body", Theme.Body, Theme.TextPrimary, TextAnchor.UpperLeft);
             _helpBody.lineSpacing = 1.3f;
             _helpBody.supportRichText = true;
@@ -205,6 +206,33 @@ namespace PropHunt.UI.Hud
 
         private static void Hide(GameObject go, ref bool cache) { go.SetActive(false); cache = false; }
 
+        // Display names of the enums the status bar shows; the enum names themselves stay IDs.
+        private static string PhaseLabel(RoundPhase phase)
+        {
+            switch (phase)
+            {
+                case RoundPhase.Lobby: return L10n.T("Lobby");
+                case RoundPhase.Hiding: return L10n.T("Hiding");
+                case RoundPhase.Hunting: return L10n.T("Hunting");
+                case RoundPhase.RoundEnd: return L10n.T("RoundEnd");
+                case RoundPhase.Safehouse: return L10n.T("Safehouse");
+                case RoundPhase.MatchEnd: return L10n.T("MatchEnd");
+                default: return phase.ToString();
+            }
+        }
+
+        private static string RoleLabel(PlayerRole role)
+        {
+            switch (role)
+            {
+                case PlayerRole.Hider: return L10n.T("Hider");
+                case PlayerRole.Hunter: return L10n.T("Hunter");
+                case PlayerRole.Spectator: return L10n.T("Spectator");
+                case PlayerRole.Unassigned: return L10n.T("Unassigned");
+                default: return role.ToString();
+            }
+        }
+
         internal void Apply(GameModeController ctl)
         {
             var phase = ctl.Phase;
@@ -217,12 +245,12 @@ namespace PropHunt.UI.Hud
             DebugPhoneOpen = phoneOpen;
 
             // --- status bar (always in session) ---
-            string status = "PropHunt  -  " + phase;
+            string status = L10n.T("PropHunt  -  {0}", PhaseLabel(phase));
             if (inRound)
             {
-                status += $"      {ctl.SecondsLeft}s      Hiders left: {ctl.AliveHiderCount}      You: {ctl.LocalRole}";
+                status += "      " + L10n.T("{0}s", ctl.SecondsLeft) + "      " + L10n.T("Hiders left: {0}", ctl.AliveHiderCount) + "      " + L10n.T("You: {0}", RoleLabel(ctl.LocalRole));
                 int ws = ctl.SecondsToWhistle;
-                if (ws >= 0) status += $"      whistle in {ws}s";
+                if (ws >= 0) status += "      " + L10n.T("whistle in {0}s", ws);
             }
             // Between rounds show ONE monotonic countdown to the next round instead of a per-phase timer that resets
             // three times: SecondsUntilNextRound rolls the RoundEnd scoreboard + auto Safehouse pause + doors window
@@ -232,13 +260,13 @@ namespace PropHunt.UI.Hud
             {
                 int nxt = ctl.SecondsUntilNextRound;
                 if (phase == RoundPhase.Safehouse && ctl.State.SafehouseReady)
-                    status += nxt > 0 ? $"      starting in {nxt}s" : "      starting...";
+                    status += nxt > 0 ? "      " + L10n.T("starting in {0}s", nxt) : "      " + L10n.T("starting...");
                 else if (nxt > 0)
-                    status += $"      next round in {nxt}s";
+                    status += "      " + L10n.T("next round in {0}s", nxt);
                 else if (phase == RoundPhase.Safehouse)
-                    status += "      waiting for the host...";
+                    status += "      " + L10n.T("waiting for the host...");
                 else
-                    status += "      round over";
+                    status += "      " + L10n.T("round over");
             }
             SetText(_status, ref _cStatus, status);
             SetActive(_statusPill, ref _aStatus, true);
@@ -257,7 +285,7 @@ namespace PropHunt.UI.Hud
 
             // --- knocked-down banner (friendly-fire KO / concussion) ---
             bool downed = ctl.LocalDowned;
-            if (downed) SetText(_downed, ref _cDowned, $"KNOCKED DOWN - {ctl.LocalDownedSecondsLeft}s");
+            if (downed) SetText(_downed, ref _cDowned, L10n.T("KNOCKED DOWN - {0}s", ctl.LocalDownedSecondsLeft));
             SetActive(_downedPill, ref _aDowned, downed);
 
             // --- prop rotation warning ---
@@ -266,27 +294,27 @@ namespace PropHunt.UI.Hud
             // warning. A hunter has nothing to lose and never sees it.
             int rotIn = hider ? ctl.SecondsToPropRotation : -1;
             bool warnRot = rotIn >= 0 && rotIn <= PropRotationWarnSeconds;
-            if (warnRot) SetText(_rot, ref _cRot, $"NEW PROP IN {rotIn}s");
+            if (warnRot) SetText(_rot, ref _cRot, L10n.T("NEW PROP IN {0}s", rotIn));
             SetActive(_rotPill, ref _aRot, warnRot);
 
             // --- hint line ---
-            string view = ctl.ThirdPersonOn ? $"[{KeyBinds.Name(KeyBinds.ThirdPerson)}] 1st-person" : $"[{KeyBinds.Name(KeyBinds.ThirdPerson)}] 3rd-person";
+            string view = ctl.ThirdPersonOn ? L10n.T("[{0}] 1st-person", KeyBinds.Name(KeyBinds.ThirdPerson)) : L10n.T("[{0}] 3rd-person", KeyBinds.Name(KeyBinds.ThirdPerson));
             string hint = null;
             if (hider && inRound)
             {
                 string tn = ctl.LookTargetName;
-                string become = tn != null ? $"[{KeyBinds.Name(KeyBinds.Become)}] become {tn}" : "Look at a highlighted object to become it";
-                string lead = phase == RoundPhase.Hunting ? "Stay hidden!   " : "";
-                string rot = ctl.WornPropId >= 0 ? $"   [{KeyBinds.Name(KeyBinds.Rotate)}]+mouse rotate" : "";
+                string become = tn != null ? L10n.T("[{0}] become {1}", KeyBinds.Name(KeyBinds.Become), tn) : L10n.T("Look at a highlighted object to become it");
+                string lead = phase == RoundPhase.Hunting ? L10n.T("Stay hidden!") + "   " : "";
+                string rot = ctl.WornPropId >= 0 ? "   " + L10n.T("[{0}]+mouse rotate", KeyBinds.Name(KeyBinds.Rotate)) : "";
                 // The lock is the one control with a STATE, so the hint says which way the next click goes -
                 // otherwise a player hanging in mid-air has to guess how they got there and how to come down.
                 string lockHint = ctl.WornPropId < 0 ? ""
-                    : ctl.LocalPropLocked ? "   [Mouse0] drop (LOCKED)" : "   [Mouse0] lock in place";
-                string rnd = (ctl.Settings == null || ctl.Settings.AllowRandomChange) ? $"   [{KeyBinds.Name(KeyBinds.RandomProp)}] random" : "";
+                    : ctl.LocalPropLocked ? "   " + L10n.T("[Mouse0] drop (LOCKED)") : "   " + L10n.T("[Mouse0] lock in place");
+                string rnd = (ctl.Settings == null || ctl.Settings.AllowRandomChange) ? "   " + L10n.T("[{0}] random", KeyBinds.Name(KeyBinds.RandomProp)) : "";
                 hint = $"{lead}{become}{rnd}{rot}{lockHint}      {view}";
             }
-            else if (phase == RoundPhase.Hiding && ctl.LocalRole == PlayerRole.Hunter) hint = "Get ready... (blinded until the hunt begins)";
-            else if (phase == RoundPhase.Hunting && ctl.LocalRole == PlayerRole.Hunter) hint = $"Find the props  -  [{KeyBinds.Name(KeyBinds.Catch)}] to catch (big props take more hits)";
+            else if (phase == RoundPhase.Hiding && ctl.LocalRole == PlayerRole.Hunter) hint = L10n.T("Get ready... (blinded until the hunt begins)");
+            else if (phase == RoundPhase.Hunting && ctl.LocalRole == PlayerRole.Hunter) hint = L10n.T("Find the props  -  [{0}] to catch (big props take more hits)", KeyBinds.Name(KeyBinds.Catch));
             SetText(_hint, ref _cHint, hint ?? "");
             SetActive(_hint.gameObject, ref _aHint, hint != null && !phoneOpen);
             DebugHintWanted = hint;
@@ -296,14 +324,14 @@ namespace PropHunt.UI.Hud
             if (disguised && inRound && ctl.Settings != null)
             {
                 var s = ctl.Settings;
-                string pn = ctl.LocalPropName ?? "a prop";
+                string pn = ctl.LocalPropName ?? L10n.T("a prop");
                 // HP lives on the HpBar (shown during the hunt); the banner drops it and foregrounds the change counter.
-                string chg = s.MaxPropChanges > 0 ? $"{Mathf.Max(0, s.MaxPropChanges - ctl.LocalChanges)} CHANGES LEFT" : "UNLIMITED CHANGES";
-                SetText(_transform, ref _cTransform, $"You are now: {pn}   -   {chg}");
+                string chg = s.MaxPropChanges > 0 ? L10n.T("{0} CHANGES LEFT", Mathf.Max(0, s.MaxPropChanges - ctl.LocalChanges)) : L10n.T("UNLIMITED CHANGES");
+                SetText(_transform, ref _cTransform, L10n.T("You are now: {0}   -   {1}", pn, chg));
                 SetActive(_transform.gameObject, ref _aTransform, true);
 
-                string decoy = s.MaxDecoys > 0 ? $"[{KeyBinds.Name(KeyBinds.Decoy)}] Decoy ({Mathf.Max(0, s.MaxDecoys - ctl.LocalDecoysUsed)})" : "";
-                string conc = s.ConcussCharges > 0 ? $"[{KeyBinds.Name(KeyBinds.Concussion)}] Stun ({Mathf.Max(0, s.ConcussCharges - ctl.LocalConcussUsed)})" : "";
+                string decoy = s.MaxDecoys > 0 ? L10n.T("[{0}] Decoy ({1})", KeyBinds.Name(KeyBinds.Decoy), Mathf.Max(0, s.MaxDecoys - ctl.LocalDecoysUsed)) : "";
+                string conc = s.ConcussCharges > 0 ? L10n.T("[{0}] Stun ({1})", KeyBinds.Name(KeyBinds.Concussion), Mathf.Max(0, s.ConcussCharges - ctl.LocalConcussUsed)) : "";
                 string ab = (decoy + "      " + conc).Trim();
                 SetText(_ability, ref _cAbility, ab);
                 SetActive(_abilityPill, ref _aAbility, ab.Length > 0);
@@ -316,7 +344,7 @@ namespace PropHunt.UI.Hud
 
             // --- become prompt under crosshair ---
             string becomeTn = (hider && inRound) ? ctl.LookTargetName : null;
-            if (becomeTn != null) SetText(_become, ref _cBecome, $"[{KeyBinds.Name(KeyBinds.Become)}] become {becomeTn}");
+            if (becomeTn != null) SetText(_become, ref _cBecome, L10n.T("[{0}] become {1}", KeyBinds.Name(KeyBinds.Become), becomeTn));
             SetActive(_becomePill, ref _aBecome, becomeTn != null && !phoneOpen);
             DebugBecomeWanted = becomeTn;
 
@@ -334,13 +362,13 @@ namespace PropHunt.UI.Hud
             // --- out-of-bounds (the area edge, or deep water - name which, so the countdown is actionable) ---
             bool oob = ctl.LocalOutside;
             if (oob)
-                SetText(_oob, ref _cOob, (ctl.LocalInWater ? "GET OUT OF THE WATER!" : "RETURN TO THE PLAY AREA!")
+                SetText(_oob, ref _cOob, (ctl.LocalInWater ? L10n.T("GET OUT OF THE WATER!") : L10n.T("RETURN TO THE PLAY AREA!"))
                                          + $"   {Mathf.CeilToInt(ctl.OobGrace)}s");
             SetActive(_oobPill, ref _aOob, oob);
 
             // --- safehouse "doors opening" ---
             SetActive(_safehousePill, ref _aSafehouse, phase == RoundPhase.Safehouse && ctl.State.SafehouseReady);
-            if (_aSafehouse && _safehouse.text != "Doors opening - get ready!") _safehouse.text = "Doors opening - get ready!";
+            if (_aSafehouse) { string doors = L10n.T("Doors opening - get ready!"); if (_safehouse.text != doors) _safehouse.text = doors; }
 
             // --- controls: role card + [H] overlay + bottom hint (restyled Onboarding) ---
             ApplyControls(ctl);
@@ -377,10 +405,10 @@ namespace PropHunt.UI.Hud
             if (ob.HelpOpen)
             {
                 string help =
-                    "<b>HIDER</b>\n   " + string.Join("\n   ", ob.HelpHider) +
-                    "\n\n<b>HUNTER</b>\n   " + string.Join("\n   ", ob.HelpHunter) +
-                    "\n\n<b>SPECTATOR (when caught)</b>\n   " + string.Join("\n   ", ob.HelpSpectator) +
-                    "\n\n" + ob.ControlsHintText.Replace("Controls", "close");
+                    "<b>" + L10n.T("HIDER") + "</b>\n   " + string.Join("\n   ", ob.HelpHider) +
+                    "\n\n<b>" + L10n.T("HUNTER") + "</b>\n   " + string.Join("\n   ", ob.HelpHunter) +
+                    "\n\n<b>" + L10n.T("SPECTATOR (when caught)") + "</b>\n   " + string.Join("\n   ", ob.HelpSpectator) +
+                    "\n\n" + ob.CloseHintText;
                 SetText(_helpBody, ref _cHelpBody, help);
             }
             SetActive(_helpPanel, ref _aHelp, ob.HelpOpen && !phoneOpen);

@@ -151,16 +151,40 @@ class Gauge {
  * I hiding" has to answer itself in a glance, and it may not be answered in a costume. The world lives in the
  * palette, the stamps and the gauges - never in a word the player has to translate. */
 
-const PHASE_LABEL = {
-  Lobby: 'LOBBY', Hiding: 'HIDING', Hunting: 'HUNTING',
-  RoundEnd: 'ROUND OVER', Safehouse: 'BETWEEN ROUNDS', MatchEnd: 'MATCH OVER',
-};
+/* The texts are written out as t() calls inside functions so they follow a language switch and so every English
+ * source text is a literal the key extraction can read. */
+function phaseLabel(phase) {
+  switch (phase) {
+    case 'Lobby': return t('LOBBY');
+    case 'Hiding': return t('HIDING');
+    case 'Hunting': return t('HUNTING');
+    case 'RoundEnd': return t('ROUND OVER');
+    case 'Safehouse': return t('BETWEEN ROUNDS');
+    case 'MatchEnd': return t('MATCH OVER');
+    default: return null;
+  }
+}
 
-const ROLE_STAMP = {
-  Hunter: 'HUNTER', Hider: 'HIDER', Caught: 'CAUGHT', Spectator: 'SPECTATING', Unassigned: 'NO ROLE YET',
-};
+function roleStamp(role) {
+  switch (role) {
+    case 'Hunter': return t('HUNTER');
+    case 'Hider': return t('HIDER');
+    case 'Caught': return t('CAUGHT');
+    case 'Spectator': return t('SPECTATING');
+    case 'Unassigned': return t('NO ROLE YET');
+    default: return null;
+  }
+}
 
-const CATEGORY_SHORT = { 'Round': 'Round', 'Roles & Combat': 'Roles', 'Props': 'Props', 'World': 'World' };
+function categoryShort(cat) {
+  switch (cat) {
+    case 'Round': return t('Round');
+    case 'Roles & Combat': return t('Roles');
+    case 'Props': return t('Props');
+    case 'World': return t('World');
+    default: return cat;
+  }
+}
 
 function mmss(total) {
   const s = Math.max(0, Math.floor(total));
@@ -168,8 +192,6 @@ function mmss(total) {
   if (m > 99) return '99:59';
   return String(m).padStart(2, '0') + String(s % 60).padStart(2, '0');
 }
-
-function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
 
 /** Players in the lobby, counting the reader. The host reports 0 when the Steam lobby does not answer (a
  *  singleplayer save has none), and the person reading the phone is in it either way. */
@@ -462,7 +484,7 @@ class App {
     card.appendChild(this.#tape());
 
     const actions = el('div', 'dialog-actions');
-    actions.appendChild(button('btn', 'Keep playing', null, () => { this.#confirm = null; this.queueRender(); }));
+    actions.appendChild(button('btn', t('Keep playing'), null, () => { this.#confirm = null; this.queueRender(); }));
     actions.appendChild(button('danger', ask.verb, ask.iconName, () => {
       this.#confirm = null;
       ask.run();
@@ -474,10 +496,10 @@ class App {
   }
 
   #renderNoSession(pane) {
-    $('phase').textContent = 'NO MATCH';
+    $('phase').textContent = t('NO MATCH');
     $('seat').textContent = '';
     $('seat').className = 'stamp seat';
-    $('role').textContent = 'NO ROLE YET';
+    $('role').textContent = t('NO ROLE YET');
     $('role').className = 'stamp role';
     $('tallycount').textContent = '0 / 0';
     $('tally').replaceChildren();
@@ -485,18 +507,18 @@ class App {
     $('clocknote').textContent = '';
 
     const box = el('div', 'empty');
-    box.appendChild(el('div', 'empty-title', 'No match running.'));
-    box.appendChild(el('div', 'empty-note', 'Start one from the main menu: Side Hustle, then PropHunt.'));
+    box.appendChild(el('div', 'empty-title', t('No match running.')));
+    box.appendChild(el('div', 'empty-note', t('Start one from the main menu: Side Hustle, then PropHunt.')));
     pane.appendChild(box);
   }
 
   #renderRail(s) {
     if (!s || !s.ok) return;
 
-    $('phase').textContent = PHASE_LABEL[s.phase] || s.phase.toUpperCase();
+    $('phase').textContent = phaseLabel(s.phase) || s.phase.toUpperCase();
 
     const seat = $('seat');
-    seat.textContent = s.host ? 'HOST' : 'VIEW ONLY';
+    seat.textContent = s.host ? t('HOST') : t('VIEW ONLY');
     seat.className = s.host ? 'stamp seat host' : 'stamp seat';
 
     // Roles are dealt when a round starts and kept until the next one is dealt, so in the lobby and the safehouse
@@ -506,7 +528,7 @@ class App {
     const stamp = $('role');
     const caught = me.eliminated && me.role === 'Hider';
     const role = inRound || s.phase === 'MatchEnd' ? (caught ? 'Caught' : me.role) : 'Unassigned';
-    stamp.textContent = ROLE_STAMP[role] || 'WAITING';
+    stamp.textContent = roleStamp(role) || t('WAITING');
     stamp.className = 'stamp role ' + role.toLowerCase();
 
     // The tally is the headcount: one block per hider who started, filled while they are still out there. It is
@@ -537,21 +559,21 @@ class App {
   /** The line under the clock. In a phase with no deadline it stands in for the clock entirely, so it has to
    *  say something on its own rather than annotate a number that is not there. */
   #clockNote(s) {
-    if (s.phase === 'Lobby') return plural(lobbyCount(s), 'player in the lobby', 'players in the lobby');
-    if (s.phase === 'Hiding') return 'Hunters are released when this runs out.';
-    if (s.phase === 'Hunting') return 'Round ' + s.round;
+    if (s.phase === 'Lobby') return lobbyCount(s) === 1 ? t('{0} player in the lobby', 1) : t('{0} players in the lobby', lobbyCount(s));
+    if (s.phase === 'Hiding') return t('Hunters are released when this runs out.');
+    if (s.phase === 'Hunting') return t('Round {0}', s.round);
     // The number is the clock's. This line only says what the clock is counting to, so it never goes stale
     // between two snapshots.
     // With auto-start off the host's countdown out of RoundEnd stops at the end of the scoreboard, because the
     // round after it waits for the host.
     if (s.phase === 'RoundEnd' || s.phase === 'Safehouse') {
       const auto = this.#settingValue('autostart') === '1';
-      if (s.phase === 'RoundEnd' && this.#settingValue('round') === 'Single') return 'The match ends when this runs out.';
-      if (s.phase === 'RoundEnd' && !auto && s.ends > 0) return 'Then the host starts the next round.';
-      if (s.nextRound >= 0) return 'Next round starts when this runs out.';
-      return s.host ? 'Waiting for you to start the round.' : 'Waiting for the host.';
+      if (s.phase === 'RoundEnd' && this.#settingValue('round') === 'Single') return t('The match ends when this runs out.');
+      if (s.phase === 'RoundEnd' && !auto && s.ends > 0) return t('Then the host starts the next round.');
+      if (s.nextRound >= 0) return t('Next round starts when this runs out.');
+      return s.host ? t('Waiting for you to start the round.') : t('Waiting for the host.');
     }
-    if (s.phase === 'MatchEnd') return 'Match over.';
+    if (s.phase === 'MatchEnd') return t('Match over.');
     return '';
   }
 
@@ -562,34 +584,34 @@ class App {
     const me = s.me;
     const running = s.phase === 'Hiding' || s.phase === 'Hunting';
 
-    if (me.downed) box.appendChild(this.#vital('downed', 'Knocked down', 'up in ' + me.downedLeft + 's', true));
-    if (me.outside) box.appendChild(this.#vital('oob', me.water ? 'In deep water' : 'Outside the area', 'back in ' + me.grace + 's', true));
+    if (me.downed) box.appendChild(this.#vital('downed', t('Knocked down'), t('up in {0}s', me.downedLeft), true));
+    if (me.outside) box.appendChild(this.#vital('oob', me.water ? t('In deep water') : t('Outside the area'), t('back in {0}s', me.grace), true));
 
     if (!running) {
       // The whistle gauge belongs to the hunt. Build it anyway so the tick never has to test for it.
       this.#whistle = null;
       // Only before a round. On the scoreboard and after the match the round it promises is not coming.
       if (box.children.length === 0 && (s.phase === 'Lobby' || s.phase === 'Safehouse'))
-        box.appendChild(el('div', 'note', 'Your prop, your hits and your gear show up here once the round starts.'));
+        box.appendChild(el('div', 'note', t('Your prop, your hits and your gear show up here once the round starts.')));
       return;
     }
 
     if (me.role === 'Hider' && !me.eliminated) {
       // "Hits left" for both roles: for a hider it is the prop taking damage, for a hunter it is friendly fire
       // before they go down. Same question from the player's side, so the same words.
-      box.appendChild(this.#vital('hp', 'Hits left', Math.max(0, me.maxHp - me.hp) + ' / ' + me.maxHp));
-      box.appendChild(this.#vital('change', 'Prop changes left',
-        me.freeChanges ? 'free now' : me.maxChanges > 0 ? String(Math.max(0, me.maxChanges - me.changes)) : 'unlimited'));
-      if (me.maxDecoys > 0) box.appendChild(this.#vital('decoy', 'Decoys left', String(Math.max(0, me.maxDecoys - me.decoys))));
-      if (me.maxConc > 0) box.appendChild(this.#vital('concussion', 'Concussions left', String(Math.max(0, me.maxConc - me.conc))));
+      box.appendChild(this.#vital('hp', t('Hits left'), Math.max(0, me.maxHp - me.hp) + ' / ' + me.maxHp));
+      box.appendChild(this.#vital('change', t('Prop changes left'),
+        me.freeChanges ? t('free now') : me.maxChanges > 0 ? String(Math.max(0, me.maxChanges - me.changes)) : t('unlimited')));
+      if (me.maxDecoys > 0) box.appendChild(this.#vital('decoy', t('Decoys left'), String(Math.max(0, me.maxDecoys - me.decoys))));
+      if (me.maxConc > 0) box.appendChild(this.#vital('concussion', t('Concussions left'), String(Math.max(0, me.maxConc - me.conc))));
     } else if (me.role === 'Hunter') {
-      box.appendChild(this.#vital('hp', 'Hits left', Math.max(0, me.hunterMaxHp - me.hunterHp) + ' / ' + me.hunterMaxHp));
+      box.appendChild(this.#vital('hp', t('Hits left'), Math.max(0, me.hunterMaxHp - me.hunterHp) + ' / ' + me.hunterMaxHp));
     }
 
     if (s.phase === 'Hunting' && s.whistle >= 0) {
       const row = el('div', 'vital');
       row.appendChild(icon('whistle', 14));
-      row.appendChild(el('div', 'vital-label', 'Next whistle'));
+      row.appendChild(el('div', 'vital-label', t('Next whistle')));
       box.appendChild(row);
 
       const bar = el('div', 'gauge');
@@ -620,21 +642,21 @@ class App {
 
   #boardLobby(pane, s) {
     const head = el('div', 'head');
-    head.appendChild(el('div', 'title', 'Waiting to start'));
-    head.appendChild(el('div', 'sub', plural(lobbyCount(s), 'player here', 'players here')));
+    head.appendChild(el('div', 'title', t('Waiting to start')));
+    head.appendChild(el('div', 'sub', lobbyCount(s) === 1 ? t('{0} player here', 1) : t('{0} players here', lobbyCount(s))));
     pane.appendChild(head);
 
     if (s.host) {
       // The button keeps its name whether or not it can be pressed, and the reason it cannot sits under it. A
       // button relabelled with its own blocker stops saying what it does and reads as a different control.
       const ready = s.lobby >= 2;
-      pane.appendChild(button(ready ? 'act' : 'act off', 'START MATCH', 'start',
+      pane.appendChild(button(ready ? 'act' : 'act off', t('START MATCH'), 'start',
         ready ? () => this.#send('ph.begin') : null));
       pane.appendChild(el('div', 'note', ready
-        ? 'Set the rules first if you want to - they apply from the first round.'
-        : 'PropHunt needs two players. Invite someone through the Steam overlay.'));
+        ? t('Set the rules first if you want to - they apply from the first round.')
+        : t('PropHunt needs two players. Invite someone through the Steam overlay.')));
     } else {
-      pane.appendChild(el('div', 'note', 'Waiting for the host to start.'));
+      pane.appendChild(el('div', 'note', t('Waiting for the host to start.')));
     }
 
     pane.appendChild(el('div', 'rule'));
@@ -644,11 +666,11 @@ class App {
   /** The lobby dressing room. This is what used to be a whole tab that showed one sentence outside the lobby. */
   #dressingRoom(pane, s) {
     const head = el('div', 'head');
-    head.appendChild(el('div', 'title', 'Try a prop'));
+    head.appendChild(el('div', 'title', t('Try a prop')));
     pane.appendChild(head);
 
     if (s.becomable <= 0) {
-      pane.appendChild(el('div', 'note', 'No props found here yet. Walk around a little and come back.'));
+      pane.appendChild(el('div', 'note', t('No props found here yet. Walk around a little and come back.')));
       return;
     }
 
@@ -665,17 +687,17 @@ class App {
       shot.appendChild(picture(s.me.propImage, 88));
     } else {
       shot.appendChild(icon('prop', 34));
-      shot.appendChild(el('div', 'dress-empty', wearing ? 'LOADING' : 'NO PROP'));
+      shot.appendChild(el('div', 'dress-empty', wearing ? t('LOADING') : t('NO PROP')));
     }
 
     dress.appendChild(shot);
 
     const main = el('div', 'dress-main inline');
-    main.appendChild(el('div', 'dress-name', wearing ? (s.me.propName || 'A prop') : plural(s.becomable, 'prop nearby', 'props nearby')));
+    main.appendChild(el('div', 'dress-name', wearing ? (s.me.propName || t('A prop')) : (s.becomable === 1 ? t('{0} prop nearby', 1) : t('{0} props nearby', s.becomable))));
 
     const pair = el('div', 'pair');
-    pair.appendChild(button('btn', wearing ? 'Try another' : 'Try a random prop', 'random', () => this.#send('ph.prop.roll')));
-    if (wearing) pair.appendChild(button('btn', 'Take it off', 'takeoff', () => this.#send('ph.prop.clear')));
+    pair.appendChild(button('btn', wearing ? t('Try another') : t('Try a random prop'), 'random', () => this.#send('ph.prop.roll')));
+    if (wearing) pair.appendChild(button('btn', t('Take it off'), 'takeoff', () => this.#send('ph.prop.clear')));
     main.appendChild(pair);
 
     dress.appendChild(main);
@@ -684,26 +706,25 @@ class App {
     // Three things that are only surprising once. Everyone can see the disguise, so hiding behind it in the lobby
     // fools nobody; it comes off by itself at the start of the match; and the gear that goes with being a prop is
     // not handed out until a round is actually running.
-    pane.appendChild(el('div', 'note', 'Everyone can see you wearing it, and it comes off when the match starts. '
-      + 'Decoys, concussions and taunts only work during a round.'));
-    pane.appendChild(el('div', 'note', 'Or press [2] out in the world.'));
+    pane.appendChild(el('div', 'note', t('Everyone can see you wearing it, and it comes off when the match starts. Decoys, concussions and taunts only work during a round.')));
+    pane.appendChild(el('div', 'note', t('Or press [2] out in the world.')));
   }
 
   #boardHiding(pane, s) {
     const hunter = s.me.role === 'Hunter';
 
     const head = el('div', 'head');
-    head.appendChild(el('div', 'title', hunter ? 'Hunters are blind' : 'Find a hiding spot'));
-    head.appendChild(el('div', 'sub', 'Round ' + s.round));
+    head.appendChild(el('div', 'title', hunter ? t('Hunters are blind') : t('Find a hiding spot')));
+    head.appendChild(el('div', 'sub', t('Round {0}', s.round)));
     pane.appendChild(head);
 
     if (hunter) {
-      pane.appendChild(el('div', 'note', 'You get your weapon and your sight back when the clock runs out.'));
+      pane.appendChild(el('div', 'note', t('You get your weapon and your sight back when the clock runs out.')));
     } else if (s.me.prop >= 0) {
       this.#wearing(pane, s);
-      pane.appendChild(el('div', 'note', 'Hold [F] and move the mouse to sit the way a real one would.'));
+      pane.appendChild(el('div', 'note', t('Hold [F] and move the mouse to sit the way a real one would.')));
     } else {
-      pane.appendChild(el('div', 'note', 'Look at any prop and press [E] to become it. [2] picks one at random.'));
+      pane.appendChild(el('div', 'note', t('Look at any prop and press [E] to become it. [2] picks one at random.')));
     }
 
     this.#hostRoundControls(pane, s);
@@ -711,15 +732,15 @@ class App {
 
   #boardHunting(pane, s) {
     const head = el('div', 'head');
-    head.appendChild(el('div', 'title', s.hidersAlive === 1 ? 'One hider left' : s.hidersAlive + ' hiders left'));
-    head.appendChild(el('div', 'sub', 'Round ' + s.round));
+    head.appendChild(el('div', 'title', s.hidersAlive === 1 ? t('One hider left') : t('{0} hiders left', s.hidersAlive)));
+    head.appendChild(el('div', 'sub', t('Round {0}', s.round)));
     pane.appendChild(head);
 
     const hiding = s.me.role === 'Hider' && !s.me.eliminated;
     if (hiding && s.me.prop >= 0) this.#wearing(pane, s);
-    else if (hiding) pane.appendChild(el('div', 'note', 'Look at any prop and press [E] to become it. [2] picks one at random.'));
-    else if (s.me.role === 'Hunter') pane.appendChild(el('div', 'note', 'Shoot a prop to catch it. Bigger props take more hits.'));
-    else pane.appendChild(el('div', 'note', 'You are out for this round. Press [4] to switch between follow-cam and freecam.'));
+    else if (hiding) pane.appendChild(el('div', 'note', t('Look at any prop and press [E] to become it. [2] picks one at random.')));
+    else if (s.me.role === 'Hunter') pane.appendChild(el('div', 'note', t('Shoot a prop to catch it. Bigger props take more hits.')));
+    else pane.appendChild(el('div', 'note', t('You are out for this round. Press [4] to switch between follow-cam and freecam.')));
 
     this.#hostRoundControls(pane, s);
   }
@@ -735,9 +756,9 @@ class App {
     dress.appendChild(shot);
 
     const main = el('div', 'dress-main');
-    main.appendChild(el('div', 'dress-name', s.me.propName || 'A prop'));
-    main.appendChild(el('div', 'note', plural(s.me.maxHp, 'hit', 'hits') + ' before you are caught'));
-    if (s.me.locked) main.appendChild(el('div', 'note', 'Facing locked - [F] to turn'));
+    main.appendChild(el('div', 'dress-name', s.me.propName || t('A prop')));
+    main.appendChild(el('div', 'note', (s.me.maxHp === 1 ? t('{0} hit before you are caught', 1) : t('{0} hits before you are caught', s.me.maxHp))));
+    if (s.me.locked) main.appendChild(el('div', 'note', t('Facing locked - [F] to turn')));
     dress.appendChild(main);
 
     pane.appendChild(dress);
@@ -745,7 +766,7 @@ class App {
 
   #boardResult(pane, s) {
     const result = el('div', 'result');
-    const word = s.winner === 0 ? 'HUNTERS WIN' : s.winner === 1 ? 'HIDERS WIN' : 'ROUND OVER';
+    const word = s.winner === 0 ? t('HUNTERS WIN') : s.winner === 1 ? t('HIDERS WIN') : t('ROUND OVER');
     const cls = s.winner === 0 ? 'verdict hunters' : s.winner === 1 ? 'verdict hiders' : 'verdict';
     result.appendChild(el('div', cls, word));
     pane.appendChild(result);
@@ -783,31 +804,29 @@ class App {
 
     if (s.phase === 'MatchEnd' && s.host) {
       pane.appendChild(this.#tape());
-      pane.appendChild(button('danger', 'RETURN TO HUB', 'hub', () => this.#ask(
-        'Close the match?',
-        'Everyone still here goes back to the Side Hustle menu with you. The session ends - it cannot be picked '
-        + 'up again, and the scores go with it.',
-        'RETURN TO HUB', 'hub', () => this.#send('ph.hub'))));
-      pane.appendChild(el('div', 'note', 'Closes the match and sends everyone back to the Side Hustle menu.'));
+      pane.appendChild(button('danger', t('RETURN TO HUB'), 'hub', () => this.#ask(
+        t('Close the match?'),
+        t('Everyone still here goes back to the Side Hustle menu with you. The session ends - it cannot be picked up again, and the scores go with it.'),
+        t('RETURN TO HUB'), 'hub', () => this.#send('ph.hub'))));
+      pane.appendChild(el('div', 'note', t('Closes the match and sends everyone back to the Side Hustle menu.')));
     } else if (s.phase === 'MatchEnd') {
       // The client's half of the same moment. They cannot act on it, so they are told what is about to happen to
       // them instead of being left on a scoreboard that stops changing.
       pane.appendChild(el('div', 'rule'));
-      pane.appendChild(el('div', 'note', 'The host is closing the match. You go back to the Side Hustle menu with '
-        + 'everyone else.'));
+      pane.appendChild(el('div', 'note', t('The host is closing the match. You go back to the Side Hustle menu with everyone else.')));
     }
   }
 
   #boardSafehouse(pane, s) {
     const head = el('div', 'head');
-    head.appendChild(el('div', 'title', 'Round ' + (s.round + 1) + ' next'));
-    head.appendChild(el('div', 'sub', 'Starting from ' + s.safehouse.name));
+    head.appendChild(el('div', 'title', t('Round {0} next', s.round + 1)));
+    head.appendChild(el('div', 'sub', t('Starting from {0}', s.safehouse.name)));
     pane.appendChild(head);
 
-    if (s.safehouse.ready) pane.appendChild(el('div', 'note', 'Doors are opening - get ready.'));
+    if (s.safehouse.ready) pane.appendChild(el('div', 'note', t('Doors are opening - get ready.')));
 
     if (!s.host) {
-      pane.appendChild(el('div', 'note', 'The host is picking where everyone starts.'));
+      pane.appendChild(el('div', 'note', t('The host is picking where everyone starts.')));
       return;
     }
 
@@ -816,17 +835,17 @@ class App {
     const stuck = s.safehouse.options <= 1;
 
     const pair = el('div', 'pair');
-    pair.appendChild(button(stuck ? 'btn off' : 'btn', 'Previous start', 'prev',
+    pair.appendChild(button(stuck ? 'btn off' : 'btn', t('Previous start'), 'prev',
       stuck ? null : () => this.#send('ph.map', '-1')));
-    pair.appendChild(button(stuck ? 'btn off' : 'btn', 'Next start', 'forward',
+    pair.appendChild(button(stuck ? 'btn off' : 'btn', t('Next start'), 'forward',
       stuck ? null : () => this.#send('ph.map', '1')));
     pane.appendChild(pair);
 
     pane.appendChild(el('div', 'note', stuck
-      ? 'Only this one place is big enough for ' + lobbyCount(s) + ' players.'
-      : s.safehouse.options + ' places are big enough for this many players.'));
+      ? t('Only this one place is big enough for {0} players.', lobbyCount(s))
+      : t('{0} places are big enough for this many players.', s.safehouse.options)));
 
-    pane.appendChild(button('act', 'START NEXT ROUND', 'next-round', () => this.#send('ph.next')));
+    pane.appendChild(button('act', t('START NEXT ROUND'), 'next-round', () => this.#send('ph.next')));
     this.#autoStart(pane, s);
   }
 
@@ -836,18 +855,17 @@ class App {
     pane.appendChild(el('div', 'rule'));
     this.#autoStart(pane, s);
     pane.appendChild(this.#tape());
-    pane.appendChild(button('danger', 'END ROUND NOW', 'end-round', () => this.#ask(
-      'End the round now?',
-      'It is scored as a hunter win, whoever is still hidden. Everyone goes to the scoreboard and then back to '
-      + 'the round setup, where you can pick a different place to start.',
-      'END ROUND', 'end-round', () => this.#send('ph.endround'))));
-    pane.appendChild(el('div', 'note', 'Cuts the round short for everyone and goes straight to the scoreboard.'));
+    pane.appendChild(button('danger', t('END ROUND NOW'), 'end-round', () => this.#ask(
+      t('End the round now?'),
+      t('It is scored as a hunter win, whoever is still hidden. Everyone goes to the scoreboard and then back to the round setup, where you can pick a different place to start.'),
+      t('END ROUND'), 'end-round', () => this.#send('ph.endround'))));
+    pane.appendChild(el('div', 'note', t('Cuts the round short for everyone and goes straight to the scoreboard.')));
   }
 
   #autoStart(pane, s) {
     const on = this.#settingValue('autostart') === '1';
     pane.appendChild(button(on ? 'btn wide on' : 'btn wide',
-      on ? 'Auto-start next round: ON' : 'Auto-start next round: OFF', 'autostart',
+      on ? t('Auto-start next round: ON') : t('Auto-start next round: OFF'), 'autostart',
       () => this.#send('ph.set', 'autostart\n' + (on ? '0' : '1'))));
   }
 
@@ -862,12 +880,12 @@ class App {
 
   #renderRoster(pane, s) {
     const head = el('div', 'head');
-    head.appendChild(el('div', 'title', 'Players'));
-    head.appendChild(el('div', 'sub', plural(s.players.length, 'in the match', 'in the match')));
+    head.appendChild(el('div', 'title', t('Players')));
+    head.appendChild(el('div', 'sub', t('{0} in the match', s.players.length)));
     pane.appendChild(head);
 
     if (s.players.length === 0) {
-      pane.appendChild(el('div', 'note', 'Players show up here as they join.'));
+      pane.appendChild(el('div', 'note', t('Players show up here as they join.')));
       return;
     }
 
@@ -882,7 +900,7 @@ class App {
       row.appendChild(this.#face(p));
 
       const main = el('div', 'row-main');
-      main.appendChild(el('div', 'row-name', p.name + (p.self ? '  (you)' : '')));
+      main.appendChild(el('div', 'row-name', p.name + (p.self ? '  ' + t('(you)') : '')));
       main.appendChild(el('div', 'row-note', this.#rosterNote(p, s, caught)));
       row.appendChild(main);
 
@@ -891,7 +909,7 @@ class App {
 
       // Who you already know, before the round starts. A public lobby is a list of Steam names that mean nothing,
       // and the one thing worth reading off it is which of them you have played with before.
-      if (p.friend) row.appendChild(el('div', 'stamp friend', 'FRIEND'));
+      if (p.friend) row.appendChild(el('div', 'stamp friend', t('FRIEND')));
 
       // No role exists before the first round, so the lobby shows none. Outside a round, someone who is not out
       // has no role yet either, whatever the snapshot calls them; the stamp then agrees with the note beside it.
@@ -899,11 +917,11 @@ class App {
         const inRound = s.phase === 'Hiding' || s.phase === 'Hunting';
         let stampRole = caught ? 'Caught' : p.role;
         if (!inRound && !p.eliminated && (p.role === 'Spectator' || p.role === 'Unassigned')) stampRole = 'Unassigned';
-        row.appendChild(el('div', 'stamp', ROLE_STAMP[stampRole] || '?'));
+        row.appendChild(el('div', 'stamp', roleStamp(stampRole) || '?'));
       }
 
       if (s.host && !p.self && p.id !== '0')
-        row.appendChild(button('btn', 'Kick', 'kick', () => this.#send('ph.kick', p.id)));
+        row.appendChild(button('btn', t('Kick'), 'kick', () => this.#send('ph.kick', p.id)));
 
       pane.appendChild(row);
     }
@@ -912,21 +930,21 @@ class App {
   /** Never says where a living hider is or what they are wearing - that is not hidden by the page, it is absent
    *  from the snapshot. What this line can say is only ever how far along they are. */
   #rosterNote(p, s, caught) {
-    if (p.role === 'Hunter') return plural(p.catches, 'catch', 'catches') + ' this session';
-    if (caught) return p.propName ? 'Caught as a ' + p.propName.toLowerCase() : 'Caught';
-    if (p.self && p.prop >= 0) return (p.propName || 'A prop') + '  -  ' + Math.max(0, p.maxHp - p.hp) + ' of ' + p.maxHp + ' hits left';
+    if (p.role === 'Hunter') return p.catches === 1 ? t('{0} catch this session', 1) : t('{0} catches this session', p.catches);
+    if (caught) return p.propName ? t('Caught as a {0}', p.propName.toLowerCase()) : t('Caught');
+    if (p.self && p.prop >= 0) return t('{0}  -  {1} of {2} hits left', p.propName || t('A prop'), Math.max(0, p.maxHp - p.hp), p.maxHp);
     if (p.role === 'Hider') {
-      if (s.phase === 'Hunting' || s.phase === 'Hiding') return 'Still hiding';
+      if (s.phase === 'Hunting' || s.phase === 'Hiding') return t('Still hiding');
       // The round is decided, and the next one may swap roles or never come.
-      if (s.phase === 'RoundEnd' || s.phase === 'MatchEnd') return 'Survived';
-      return 'Hiding next round';
+      if (s.phase === 'RoundEnd' || s.phase === 'MatchEnd') return t('Survived');
+      return t('Hiding next round');
     }
 
     // Everyone left over is either out of the round or not in it yet, and those are not the same thing. Someone
     // who joined mid-round has no role and has not been caught - calling them a spectator, under a stamp that
     // already reads NO ROLE YET, has the row contradicting itself.
-    if (p.eliminated) return 'Spectating';
-    return s.phase === 'Lobby' ? 'Ready to play' : 'Waiting for the next round';
+    if (p.eliminated) return t('Spectating');
+    return s.phase === 'Lobby' ? t('Ready to play') : t('Waiting for the next round');
   }
 
   #face(p) {
@@ -941,8 +959,8 @@ class App {
 
   #renderRules(pane, s) {
     const head = el('div', 'head');
-    head.appendChild(el('div', 'title', 'Rules'));
-    head.appendChild(el('div', 'sub', s.host ? 'Changes apply from the next round' : 'Only the host can change these'));
+    head.appendChild(el('div', 'title', t('Rules')));
+    head.appendChild(el('div', 'sub', s.host ? t('Changes apply from the next round') : t('Only the host can change these')));
     pane.appendChild(head);
 
     if (s.host && s.presets.length > 0) {
@@ -960,9 +978,9 @@ class App {
       pane.appendChild(el('div', 'note',
         s.baselinePreset
           ? (s.activePreset
-              ? 'Rules match ' + s.activePreset + '. A dot marks anything changed away from it.'
-              : 'Changed away from ' + s.baselinePreset + '. A dot marks each one.')
-          : 'Pick a preset to start from, or tune the rules one by one.'));
+              ? t('Rules match {0}. A dot marks anything changed away from it.', s.activePreset)
+              : t('Changed away from {0}. A dot marks each one.', s.baselinePreset))
+          : t('Pick a preset to start from, or tune the rules one by one.')));
       pane.appendChild(el('div', 'rule'));
     }
 
@@ -973,10 +991,10 @@ class App {
     if (this.#category !== 'all' && !cats.includes(this.#category)) this.#category = cats[0] || 'all';
 
     const filter = el('div', 'chips');
-    filter.appendChild(button(this.#category === 'all' ? 'chip on' : 'chip', 'All', null,
+    filter.appendChild(button(this.#category === 'all' ? 'chip on' : 'chip', t('All'), null,
       () => this.#pickCategory('all')));
     for (const c of cats)
-      filter.appendChild(button(this.#category === c ? 'chip on' : 'chip', CATEGORY_SHORT[c] || c, null,
+      filter.appendChild(button(this.#category === c ? 'chip on' : 'chip', categoryShort(c), null,
         () => this.#pickCategory(c)));
     pane.appendChild(filter);
 
@@ -1008,7 +1026,7 @@ class App {
   }
 
   #display(row) {
-    if (row.type === 'toggle') return row.value === '1' ? 'ON' : 'OFF';
+    if (row.type === 'toggle') return row.value === '1' ? t('ON') : t('OFF');
     if (row.options) {
       const at = row.values.indexOf(row.value);
       if (at >= 0) return row.options[at];
@@ -1019,7 +1037,7 @@ class App {
   #control(row) {
     if (row.type === 'toggle') {
       const on = row.value === '1';
-      return button(on ? 'btn on' : 'btn', on ? 'ON' : 'OFF', on ? 'check' : 'close',
+      return button(on ? 'btn on' : 'btn', on ? t('ON') : t('OFF'), on ? 'check' : 'close',
         () => this.#send('ph.set', row.key + '\n' + (on ? '0' : '1')));
     }
 
@@ -1093,12 +1111,12 @@ class App {
 
   #renderScores(pane, s) {
     const head = el('div', 'head');
-    head.appendChild(el('div', 'title', 'Scores'));
-    head.appendChild(el('div', 'sub', 'Whole session, all rounds'));
+    head.appendChild(el('div', 'title', t('Scores')));
+    head.appendChild(el('div', 'sub', t('Whole session, all rounds')));
     pane.appendChild(head);
 
     if (s.players.length === 0) {
-      pane.appendChild(el('div', 'note', 'Scores appear after the first round.'));
+      pane.appendChild(el('div', 'note', t('Scores appear after the first round.')));
       return;
     }
 
@@ -1115,8 +1133,8 @@ class App {
 
     const header = el('div', 'thead');
     header.appendChild(el('div', 'th rank', '#'));
-    header.appendChild(el('div', 'th left', 'PLAYER'));
-    for (const [label, width] of [['CAUGHT', 54], ['HITS', 42], ['BAITS', 48], ['STUNS', 48], ['ALIVE', 50], ['SCORE', 50]]) {
+    header.appendChild(el('div', 'th left', t('PLAYER')));
+    for (const [label, width] of [[t('CAUGHT'), 54], [t('HITS'), 42], [t('BAITS'), 48], [t('STUNS'), 48], [t('ALIVE'), 50], [t('SCORE'), 50]]) {
       const th = el('div', 'th', label);
       th.style.width = width + 'px';
       header.appendChild(th);
@@ -1125,7 +1143,7 @@ class App {
 
     // Two of these columns cannot be guessed from a five-letter heading, so they are spelled out once.
     pane.appendChild(el('div', 'legend',
-      'Baits: hunters who shot one of your decoys.   Stuns: hunters your concussion knocked down.'));
+      t('Baits: hunters who shot one of your decoys.   Stuns: hunters your concussion knocked down.')));
 
     const ranked = [...s.players].sort((a, b) => b.score - a.score);
 
@@ -1170,4 +1188,8 @@ class App {
   }
 }
 
-new App().start();
+const app = new App();
+app.start();
+
+// Script-written text is not translated by the host, so redraw it when the language switches.
+window.addEventListener('languagechange', () => app.queueRender());

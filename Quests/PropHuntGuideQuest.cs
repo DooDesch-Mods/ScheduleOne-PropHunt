@@ -1,3 +1,4 @@
+using DooDesch.Localization;
 using System;
 using System.Reflection;
 using UnityEngine;
@@ -20,7 +21,7 @@ namespace PropHunt.Quests
     public class PropHuntGuideQuest : Quest
     {
         protected override string Title => GuideQuest.Title;   // "PropHunt" - allow-listed past the gamemode quest-block
-        protected override string Description => "Run and follow the prop hunt from the PropHunt app on your phone.";
+        protected override string Description => L10n.T("Run and follow the prop hunt from the PropHunt app on your phone.");
         protected override bool AutoBegin => true;
 
         // Provide our own icon so the base Quest ctor never falls back to ContactsApp.Instance.AppIcon (null in a

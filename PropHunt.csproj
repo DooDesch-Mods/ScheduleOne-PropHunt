@@ -95,6 +95,8 @@
        a plain ../Workspace path resolves one level too high in CI and silently skips the import. Comes after the
        Workspace Remove above so CI does not strip the included files. -->
   <Import Project="$(WorkspaceLibPath)/../build/ScreenTransition.props" Condition="Exists('$(WorkspaceLibPath)/../build/ScreenTransition.props')" />
+  <!-- DooDesch.Localization.L10n as linked source plus embedded Localization/*.json; after the Workspace Remove above. -->
+  <Import Project="$(WorkspaceLibPath)/../build/L10n.props" Condition="Exists('$(WorkspaceLibPath)/../build/L10n.props')" />
   <!-- Where a build is allowed to install: the test copy by default, and never a real game installation
        without saying so out loud. See Workspace/build/Deploy.props. -->
   <Import Project="$(MSBuildThisFileDirectory)../Workspace/build/Deploy.props" Condition="Exists('$(MSBuildThisFileDirectory)../Workspace/build/Deploy.props')" />
@@ -154,6 +156,9 @@
     </EmbeddedResource>
     <EmbeddedResource Include="Assets/prophunt/icons/*.png">
       <LogicalName>PropHunt.Assets.prophunt.icons.%(Filename)%(Extension)</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Assets/prophunt/Localization/*.json">
+      <LogicalName>PropHunt.Assets.prophunt.Localization.%(Filename)%(Extension)</LogicalName>
     </EmbeddedResource>
   </ItemGroup>
 
