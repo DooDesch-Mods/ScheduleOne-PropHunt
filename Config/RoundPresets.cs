@@ -1,3 +1,4 @@
+using DooDesch.Localization;
 using System.Collections.Generic;
 using SideHustle;
 
@@ -49,7 +50,7 @@ namespace PropHunt.Config
             return new SettingPreset
             {
                 Name = "Custom - " + baseMode,
-                Hint = "Your last hosted settings (based on " + baseMode + ").",
+                Hint = L10n.T("Your last hosted settings (based on {0}).", L10n.T(baseMode)),
                 Mode = baseMode,
                 Values = values,
                 DefaultSelected = true,
@@ -58,50 +59,50 @@ namespace PropHunt.Config
 
         private static SettingPreset[] BuildBase() => new[]
         {
-            P("Classic Hunt",
-              "The classic. Hiders disguise as props and hide, hunters seek. Caught hiders are out and spectate.",
+            P(L10n.N("Classic Hunt"),
+              L10n.N("The classic. Hiders disguise as props and hide, hunters seek. Caught hiders are out and spectate."),
               "hide=30;hunt=300;end=15;pph=5;swap=1;tag=4;taunt=30;area=50;hits=2;chg=5;decoy=4;conc=1;concr=7;caught=Spectator;round=Continuous;time=1200;weapon=pumpshotgun;ff=1",
-              recommended: "Best for 4-10", minP: 3, maxP: 12),
+              recommended: L10n.N("Best for 4-10"), minP: 3, maxP: 12),
 
-            P("Infection",
-              "The classic with escalation: caught hiders turn into hunters. The longer it runs, the deadlier it gets for the remaining props.",
+            P(L10n.N("Infection"),
+              L10n.N("The classic with escalation: caught hiders turn into hunters. The longer it runs, the deadlier it gets for the remaining props."),
               "hide=30;hunt=360;end=15;pph=7;swap=1;tag=4;taunt=35;area=50;hits=2;chg=4;decoy=3;conc=1;concr=7;caught=Infection;round=Continuous;time=1200;weapon=pumpshotgun;ff=1",
-              recommended: "Great for 6-16", minP: 6, maxP: 20),
+              recommended: L10n.N("Great for 6-16"), minP: 6, maxP: 20),
 
-            P("Side Hustle Party",
-              "Casual chaos with lots of hider tools. Great for bigger groups and fun, less competitive lobbies.",
+            P(L10n.N("Side Hustle Party"),
+              L10n.N("Casual chaos with lots of hider tools. Great for bigger groups and fun, less competitive lobbies."),
               "hide=45;hunt=420;end=15;pph=5;swap=1;tag=4;taunt=40;area=50;hits=2;chg=8;decoy=6;conc=2;concr=8;caught=Spectator;round=Continuous;time=1200;weapon=pumpshotgun;ff=1",
-              recommended: "Best for 8-16", minP: 7, maxP: 20),
+              recommended: L10n.N("Best for 8-16"), minP: 7, maxP: 20),
 
-            P("Ranked Rules",
-              "Competitive, low randomness. Fewer decoys and utility, cleaner rounds, no friendly fire. Good for fair, fixed groups.",
+            P(L10n.N("Ranked Rules"),
+              L10n.N("Competitive, low randomness. Fewer decoys and utility, cleaner rounds, no friendly fire. Good for fair, fixed groups."),
               "hide=30;hunt=300;end=15;pph=5;swap=1;tag=4;taunt=30;area=50;hits=2;chg=2;decoy=1;conc=0;concr=7;caught=Spectator;round=Continuous;time=1200;weapon=pumpshotgun;ff=0",
-              recommended: "Best for 4-8", minP: 4, maxP: 8),
+              recommended: L10n.N("Best for 4-8"), minP: 4, maxP: 8),
 
-            P("Panic Room",
-              "Short rounds, fast action. Ideal for \"just one more quick round\".",
+            P(L10n.N("Panic Room"),
+              L10n.N("Short rounds, fast action. Ideal for \"just one more quick round\"."),
               "hide=15;hunt=150;end=15;pph=4;swap=1;tag=4;taunt=20;area=50;hits=2;chg=2;decoy=2;conc=1;concr=6;caught=Spectator;round=Continuous;time=1200;weapon=pumpshotgun;ff=1",
-              recommended: "Best for 2-5", minP: 2, maxP: 5),
+              recommended: L10n.N("Best for 2-5"), minP: 2, maxP: 5),
 
-            P("Deep Cover",
-              "Long, calmer rounds. Hiders must stay convincing for longer; hunters watch more than they shoot.",
+            P(L10n.N("Deep Cover"),
+              L10n.N("Long, calmer rounds. Hiders must stay convincing for longer; hunters watch more than they shoot."),
               "hide=60;hunt=600;end=15;pph=5;swap=1;tag=4;taunt=50;area=50;hits=2;chg=3;decoy=3;conc=1;concr=7;caught=Spectator;round=Continuous;time=1200;weapon=pumpshotgun;ff=1",
-              recommended: "Best for 4-10", minP: 4, maxP: 10),
+              recommended: L10n.N("Best for 4-10"), minP: 4, maxP: 10),
 
-            P("Last Prop Standing",
-              "Endgame-focused. Standard PropHunt tuned so the closing minutes feel like a finale.",
+            P(L10n.N("Last Prop Standing"),
+              L10n.N("Endgame-focused. Standard PropHunt tuned so the closing minutes feel like a finale."),
               "hide=30;hunt=360;end=15;pph=5;swap=1;tag=4;taunt=30;area=50;hits=2;chg=4;decoy=3;conc=1;concr=7;caught=Spectator;round=Continuous;time=1200;weapon=pumpshotgun;ff=1",
-              recommended: "Best for 4-10", minP: 4, maxP: 12),
+              recommended: L10n.N("Best for 4-10"), minP: 4, maxP: 12),
 
-            P("Blend In",
-              "A Schedule I twist where hiders mimic NPCs, not just props. Plays as Classic for now - NPC disguise is coming soon.",
+            P(L10n.N("Blend In"),
+              L10n.N("A Schedule I twist where hiders mimic NPCs, not just props. Plays as Classic for now - NPC disguise is coming soon."),
               "hide=45;hunt=360;end=15;pph=5;swap=1;tag=4;taunt=35;area=50;hits=2;chg=5;decoy=2;conc=1;concr=7;caught=Spectator;round=Continuous;time=1200;weapon=pumpshotgun;ff=1",
-              recommended: "Best for 4-10", minP: 4, maxP: 12, experimental: true),
+              recommended: L10n.N("Best for 4-10"), minP: 4, maxP: 12, experimental: true),
 
-            P("Closing Time",
-              "The play area shrinks over time, squeezing hiders out of safe spots. The boundary stays fixed for now - shrinking is coming soon.",
+            P(L10n.N("Closing Time"),
+              L10n.N("The play area shrinks over time, squeezing hiders out of safe spots. The boundary stays fixed for now - shrinking is coming soon."),
               "hide=30;hunt=360;end=15;pph=5;swap=1;tag=4;taunt=30;area=50;hits=2;chg=4;decoy=3;conc=1;concr=7;caught=Spectator;round=Continuous;time=1800;weapon=pumpshotgun;ff=1",
-              recommended: "Best for 6-16", minP: 6, maxP: 20, experimental: true),
+              recommended: L10n.N("Best for 6-16"), minP: 6, maxP: 20, experimental: true),
         };
 
         /// <summary>Parse a compact "k=v;k=v" spec into a preset's value map (keeps the preset table readable).</summary>

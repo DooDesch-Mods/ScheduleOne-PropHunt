@@ -151,9 +151,9 @@ namespace PropHunt.Phone
                 .Add("me", Local(host, me))
                 .Add("players", Roster(host))
                 .Add("settings", SettingsArray(host))
-                .Add("presets", Strings(host.Presets))
-                .Add("activePreset", host.ActivePreset ?? "")
-                .Add("baselinePreset", host.BaselinePreset ?? "")
+                .Add("presets", Strings(ShownPresets(host.Presets)))
+                .Add("activePreset", GameHost.PresetShown(host.ActivePreset ?? ""))
+                .Add("baselinePreset", GameHost.PresetShown(host.BaselinePreset ?? ""))
                 .Add("safehouse", Json.Object()
                     .Add("name", house.Name)
                     .Add("code", house.Code)
@@ -271,6 +271,13 @@ namespace PropHunt.Phone
             foreach (AwardView a in host.Awards)
                 arr.Item(Json.Object().Add("label", a.Label).Add("name", a.Name).Add("value", a.Value));
             return arr;
+        }
+
+        private static List<string> ShownPresets(IReadOnlyList<string> names)
+        {
+            var shown = new List<string>(names.Count);
+            foreach (string n in names) shown.Add(GameHost.PresetShown(n));
+            return shown;
         }
 
         private static Json Strings(IReadOnlyList<string> values)

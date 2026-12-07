@@ -1,3 +1,4 @@
+using DooDesch.Localization;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -18,7 +19,7 @@ namespace PropHunt.Disguise
     internal static class PropNames
     {
         /// <summary>What a prompt says for a prop without a readable name: "[E] become this prop".</summary>
-        internal const string Fallback = "this prop";
+        internal static string Fallback => L10n.T("this prop");
 
         private static readonly Dictionary<int, string> _cache = new Dictionary<int, string>();
         private static readonly HashSet<int> _logged = new HashSet<int>();
