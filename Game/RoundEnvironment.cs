@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using DooDesch.Compat;
 using Il2CppScheduleOne.GameTime;
 using Il2CppScheduleOne.Police;
 using Il2CppScheduleOne.ItemFramework;
@@ -178,8 +179,14 @@ namespace PropHunt.Game
                 if (cd == null) return;
                 var crimes = cd.Crimes;
                 if (crimes != null && crimes.Count > 0) cd.ClearCrimes();
-                if (cd.CurrentPursuitLevel != PlayerCrimeData.EPursuitLevel.None)
-                    cd.SetPursuitLevel(PlayerCrimeData.EPursuitLevel.None);
+                // EPursuitLevel is nested in PlayerCrimeData on 0.4.7 and top-level on 0.4.8, so it is never named here.
+                // None is 0 in both enums; SetPursuitLevel is called with the enum type the running game declares.
+                if (GameCompat.Get<int>(cd, "CurrentPursuitLevel") != 0)
+                {
+                    var setLevel = GameCompat.FindMethod(cd.GetType(), new[] { "SetPursuitLevel" }, 1);
+                    if (setLevel == null) Core.Log.Warning("ClearLocalCrime: SetPursuitLevel not found; pursuit level left as is");
+                    else setLevel.Invoke(cd, new[] { System.Enum.ToObject(setLevel.GetParameters()[0].ParameterType, 0) });
+                }
             }
             catch (Exception e) { Core.LogDebug("ClearLocalCrime failed: " + e.Message); }
         }

@@ -10,8 +10,8 @@ namespace PropHunt.Patches
     /// from a static hider-prop by shooting or bumping it. Client-local (isKinematic and the impact force are local):
     ///  - PhysicsDamageable.ReceiveImpact: skip the AddForce, so shooting a physics object never shoves it (covers
     ///    trash, mailboxes and any other PhysicsDamageable decor).
-    ///  - Trash rigidbodies are kinematic for the whole round. Game 0.4.7 removed <c>TrashItem.SetPhysicsActive</c>
-    ///    (trash used to fall asleep kinematic and wake on contact); trash is now always a live body, so
+    ///  - Trash rigidbodies are kinematic for the whole round. Game 0.4.8 removed the trash physics sleep toggle
+    ///    (trash used to fall asleep kinematic and wake on contact); trash is then always a live body, so
     ///    <see cref="TrashFreeze"/> freezes every TrashItem on the round edge and every one spawned during it once it
     ///    has landed.
     /// Trash pickup is the TrashItemDraggable interaction (untouched), so the trash grabber still collects it; colliders
