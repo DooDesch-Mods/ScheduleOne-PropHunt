@@ -1,3 +1,4 @@
+using DooDesch.Localization;
 using System;
 using System.Collections.Generic;
 using Il2CppScheduleOne.UI.Phone;   // JournalApp (the rest - Player/PlayerSingleton/Singleton/HUD - are global usings)
@@ -87,30 +88,30 @@ namespace PropHunt.Quests
             var role = ctl.LocalRole;
 
             if (!_appOpened)
-                d["open"] = host ? "Open the PropHunt app to run the match." : "Open the PropHunt app to track the match.";
+                d["open"] = host ? L10n.T("Open the PropHunt app to run the match.") : L10n.T("Open the PropHunt app to track the match.");
 
             switch (ctl.Phase)
             {
                 case RoundPhase.Lobby:
-                    if (host) d["start_match"] = "Start the match in the PropHunt app.";
-                    else d["wait_match"] = "Wait for the host to start the match.";
+                    if (host) d["start_match"] = L10n.T("Start the match in the PropHunt app.");
+                    else d["wait_match"] = L10n.T("Wait for the host to start the match.");
                     break;
                 case RoundPhase.Safehouse:
                     int n = ctl.State.RoundNumber + 1;   // the round about to start
-                    if (host) d["start_round"] = $"Start round {n} in the PropHunt app.";
-                    else d["wait_round"] = $"Wait for round {n} to begin.";
+                    if (host) d["start_round"] = L10n.T("Start round {0} in the PropHunt app.", n);
+                    else d["wait_round"] = L10n.T("Wait for round {0} to begin.", n);
                     break;
                 case RoundPhase.Hiding:
                     if (!spec)
                         d["prep"] = role == PlayerRole.Hunter
-                            ? "Get ready - you're blinded until the hunt begins."
-                            : "Disguise as a prop and find a hiding spot.";
+                            ? L10n.T("Get ready - you're blinded until the hunt begins.")
+                            : L10n.T("Disguise as a prop and find a hiding spot.");
                     break;
                 case RoundPhase.Hunting:
                     if (!spec)
                     {
-                        if (role == PlayerRole.Hunter) d["round_hunt"] = "Find and catch every hidden prop.";
-                        else if (role == PlayerRole.Hider) d["round_hide"] = "Stay hidden and survive until the hunt ends.";
+                        if (role == PlayerRole.Hunter) d["round_hunt"] = L10n.T("Find and catch every hidden prop.");
+                        else if (role == PlayerRole.Hider) d["round_hide"] = L10n.T("Stay hidden and survive until the hunt ends.");
                     }
                     break;
             }
@@ -134,8 +135,8 @@ namespace PropHunt.Quests
         {
             switch (key)
             {
-                case "round_hide": return won ? "You survived the round!" : "You were caught.";
-                case "round_hunt": return won ? "Caught every prop!" : "The hiders survived.";
+                case "round_hide": return won ? L10n.T("You survived the round!") : L10n.T("You were caught.");
+                case "round_hunt": return won ? L10n.T("Caught every prop!") : L10n.T("The hiders survived.");
                 default: return null;   // keep the existing title
             }
         }

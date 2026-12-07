@@ -1,3 +1,4 @@
+using DooDesch.Localization;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -421,13 +422,13 @@ namespace PropHunt.Phone
                 if (c?.State?.Players == null) return list;
 
                 var players = new List<PlayerState>(c.State.Players.Values);
-                Award(list, players, "Top Hunter", p => p.CatchesMade, v => PropHunt.UI.Hud.Scoreboard.Count(v, "catch", "catches"));
+                Award(list, players, L10n.T("Top Hunter"), p => p.CatchesMade, PropHunt.UI.Hud.Scoreboard.CatchesText);
                 // A caught hider also carries SurvivedSeconds (how long they lasted), so only a hider still standing
                 // counts, as on the round-end card.
-                Award(list, players, "Survivor", p => p.Role == PlayerRole.Hider && !p.Eliminated ? p.SurvivedSeconds : 0,
-                      v => v.ToString(CultureInfo.InvariantCulture) + "s alive");
-                Award(list, players, "Trickster", p => p.DecoyBaits, v => PropHunt.UI.Hud.Scoreboard.Count(v, "decoy bait", "decoy baits"));
-                Award(list, players, "Shocker", p => p.StunsLanded, v => PropHunt.UI.Hud.Scoreboard.Count(v, "stun", "stuns"));
+                Award(list, players, L10n.T("Survivor"), p => p.Role == PlayerRole.Hider && !p.Eliminated ? p.SurvivedSeconds : 0,
+                      PropHunt.UI.Hud.Scoreboard.AliveText);
+                Award(list, players, L10n.T("Trickster"), p => p.DecoyBaits, PropHunt.UI.Hud.Scoreboard.DecoyBaitsText);
+                Award(list, players, L10n.T("Shocker"), p => p.StunsLanded, PropHunt.UI.Hud.Scoreboard.StunsText);
                 return list;
             }
         }
@@ -524,7 +525,7 @@ namespace PropHunt.Phone
                 if (!string.IsNullOrEmpty(n)) return n;
             }
             catch { }
-            return "Player " + (steamId % 10000);
+            return L10n.T("Player {0}", steamId % 10000);
         }
 
         /// <summary>Sort order for the roster: hunters, then living hiders, then caught, then spectators.</summary>

@@ -1,3 +1,4 @@
+using DooDesch.Localization;
 using System.Collections.Generic;
 using UnityEngine;
 using PropHunt.Game;
@@ -37,7 +38,7 @@ namespace PropHunt.View
 
                 if (KeyBinds.Down(KeyBinds.SpectatorToggle)) ToggleMode();
 
-                if (_freecam) { HudText = "FREECAM   [4] follow-cam"; return; }
+                if (_freecam) { HudText = L10n.T("FREECAM   [4] follow-cam"); return; }
 
                 if (Time.time >= _nextRefresh) { _nextRefresh = Time.time + 1f; PlayerRegistry.Refresh(); }
                 EnsureTarget();
@@ -144,15 +145,15 @@ namespace PropHunt.View
         {
             var gp = (_targetId != 0) ? PlayerRegistry.Get(_targetId) : null;
             bool lateJoin = LocalState()?.Role == PlayerRole.Spectator;
-            string prefix = lateJoin ? "You join next round.  " : "Caught!  ";
+            string prefix = lateJoin ? L10n.T("You join next round.") + "  " : L10n.T("Caught!") + "  ";
             if (gp == null)
             {
                 SpectatorCam.Target = null;
-                HudText = prefix + "Spectating - waiting for a player...   [4] freecam";
+                HudText = prefix + L10n.T("Spectating - waiting for a player...   [4] freecam");
                 return;
             }
             SpectatorCam.Target = gp.transform;
-            HudText = prefix + $"Spectating {SafeName(gp)}   [click] next   [4] freecam";
+            HudText = prefix + L10n.T("Spectating {0}   [click] next   [4] freecam", SafeName(gp));
         }
 
         private PlayerState LocalState()

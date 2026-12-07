@@ -1,3 +1,4 @@
+using DooDesch.Localization;
 using UnityEngine;
 using PropHunt.Game;
 using PropHunt.Config;
@@ -79,56 +80,58 @@ namespace PropHunt.UI
         internal bool LocalIsHunter => _ctl.LocalRole == PlayerRole.Hunter;
 
         // ---- role-card content (key labels via KeyBinds so they never drift) ----
-        internal string CardTitle => LocalIsHunter ? "YOU ARE A HUNTER" : "YOU ARE A HIDER";
+        internal string CardTitle => LocalIsHunter ? L10n.T("YOU ARE A HUNTER") : L10n.T("YOU ARE A HIDER");
 
         internal string CardGoal => LocalIsHunter
-            ? "Find and shoot the disguised props before the hunt timer runs out."
-            : "Disguise as a prop and survive until the hunt timer runs out.";
+            ? L10n.T("Find and shoot the disguised props before the hunt timer runs out.")
+            : L10n.T("Disguise as a prop and survive until the hunt timer runs out.");
 
         internal string[] CardKeys => LocalIsHunter
             ? new[]
             {
-                $"[{KeyBinds.Name(KeyBinds.Catch)}]  shoot / catch   (big props take more hits)",
-                "You are blinded until the hunt begins.",
+                L10n.T("[{0}]  shoot / catch   (big props take more hits)", KeyBinds.Name(KeyBinds.Catch)),
+                L10n.T("You are blinded until the hunt begins."),
             }
             : new[]
             {
-                $"[{KeyBinds.Name(KeyBinds.Become)}] become what you look at      [{KeyBinds.Name(KeyBinds.RandomProp)}] random prop",
-                $"[{KeyBinds.Name(KeyBinds.Rotate)}]+mouse rotate      [{KeyBinds.Name(KeyBinds.SlowWalk)}] slow-walk",
-                $"[{KeyBinds.Name(KeyBinds.Decoy)}] decoy      [{KeyBinds.Name(KeyBinds.Concussion)}] stun      [{KeyBinds.Name(KeyBinds.Taunt)}] taunt (hold = wheel)",
-                $"[{KeyBinds.Name(KeyBinds.ThirdPerson)}] third-person      [{KeyBinds.Name(KeyBinds.HighlightToggle)}] prop markers on/off",
+                L10n.T("[{0}] become what you look at      [{1}] random prop", KeyBinds.Name(KeyBinds.Become), KeyBinds.Name(KeyBinds.RandomProp)),
+                L10n.T("[{0}]+mouse rotate      [{1}] slow-walk", KeyBinds.Name(KeyBinds.Rotate), KeyBinds.Name(KeyBinds.SlowWalk)),
+                L10n.T("[{0}] decoy      [{1}] stun      [{2}] taunt (hold = wheel)", KeyBinds.Name(KeyBinds.Decoy), KeyBinds.Name(KeyBinds.Concussion), KeyBinds.Name(KeyBinds.Taunt)),
+                L10n.T("[{0}] third-person      [{1}] prop markers on/off", KeyBinds.Name(KeyBinds.ThirdPerson), KeyBinds.Name(KeyBinds.HighlightToggle)),
             };
 
-        internal string CardFooter => $"[{KeyBinds.Name(KeyBinds.Help)}] controls anytime   -   leave the safehouse when you are ready";
+        internal string CardFooter => L10n.T("[{0}] controls anytime   -   leave the safehouse when you are ready", KeyBinds.Name(KeyBinds.Help));
 
-        internal string ControlsHintText => $"[{KeyBinds.Name(KeyBinds.Help)}] Controls";
+        internal string ControlsHintText => L10n.T("[{0}] Controls", KeyBinds.Name(KeyBinds.Help));
+
+        internal string CloseHintText => L10n.T("[{0}] close", KeyBinds.Name(KeyBinds.Help));
 
         // ---- [H] controls-overlay content ----
         internal string[] HelpHider => new[]
         {
-            $"[{KeyBinds.Name(KeyBinds.Become)}] become looked-at prop",
-            "[Left click] lock the prop where it stands (mid-air too); click again to drop",
-            $"[{KeyBinds.Name(KeyBinds.RandomProp)}] random prop",
-            $"[{KeyBinds.Name(KeyBinds.Rotate)}]+mouse rotate facing",
-            $"[{KeyBinds.Name(KeyBinds.SlowWalk)}] slow-walk",
-            $"[{KeyBinds.Name(KeyBinds.Decoy)}] drop decoy",
-            $"[{KeyBinds.Name(KeyBinds.Concussion)}] concussion (stun hunters)",
-            $"[{KeyBinds.Name(KeyBinds.Taunt)}] taunt (hold = wheel)",
-            $"[{KeyBinds.Name(KeyBinds.ThirdPerson)}] third-person view",
-            $"[{KeyBinds.Name(KeyBinds.HighlightToggle)}] toggle becomable-prop markers (off = blend in)",
+            L10n.T("[{0}] become looked-at prop", KeyBinds.Name(KeyBinds.Become)),
+            L10n.T("[Left click] lock the prop where it stands (mid-air too); click again to drop"),
+            L10n.T("[{0}] random prop", KeyBinds.Name(KeyBinds.RandomProp)),
+            L10n.T("[{0}]+mouse rotate facing", KeyBinds.Name(KeyBinds.Rotate)),
+            L10n.T("[{0}] slow-walk", KeyBinds.Name(KeyBinds.SlowWalk)),
+            L10n.T("[{0}] drop decoy", KeyBinds.Name(KeyBinds.Decoy)),
+            L10n.T("[{0}] concussion (stun hunters)", KeyBinds.Name(KeyBinds.Concussion)),
+            L10n.T("[{0}] taunt (hold = wheel)", KeyBinds.Name(KeyBinds.Taunt)),
+            L10n.T("[{0}] third-person view", KeyBinds.Name(KeyBinds.ThirdPerson)),
+            L10n.T("[{0}] toggle becomable-prop markers (off = blend in)", KeyBinds.Name(KeyBinds.HighlightToggle)),
         };
 
         internal string[] HelpHunter => new[]
         {
-            $"[{KeyBinds.Name(KeyBinds.Catch)}] shoot / catch props",
-            "Props have HP - big props take more hits.",
-            "Blinded during the hide phase.",
+            L10n.T("[{0}] shoot / catch props", KeyBinds.Name(KeyBinds.Catch)),
+            L10n.T("Props have HP - big props take more hits."),
+            L10n.T("Blinded during the hide phase."),
         };
 
         internal string[] HelpSpectator => new[]
         {
-            $"[{KeyBinds.Name(KeyBinds.SpectatorToggle)}] follow-cam <-> freecam",
-            $"[{KeyBinds.Name(KeyBinds.SpectatorNext)}] next player (follow-cam)",
+            L10n.T("[{0}] follow-cam <-> freecam", KeyBinds.Name(KeyBinds.SpectatorToggle)),
+            L10n.T("[{0}] next player (follow-cam)", KeyBinds.Name(KeyBinds.SpectatorNext)),
         };
     }
 }
