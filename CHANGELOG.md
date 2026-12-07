@@ -4,6 +4,17 @@ All notable changes to PropHunt are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.5.0] - 2026-12-07
+
+### Added
+
+- Ready for game update 0.4.8 (also runs on 0.4.7).
+- Texts follow the game language: German, French, Spanish, Italian, Portuguese, Japanese and Chinese.
+
+### Changed
+
+- PropHunt now needs Side Hustle 3.5.0, Sideload 1.37.0 and WhatsDab 1.2.0.
+
 ## [1.4.0] - 2026-11-16
 
 ### Added
