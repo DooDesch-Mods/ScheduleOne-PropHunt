@@ -4,6 +4,12 @@ All notable changes to PropHunt are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.5.1] - 2026-12-23
+
+### Fixed
+
+- The business apps leave your phone during a round again on game 0.4.8. They stayed visible there in every language.
+
 ## [1.5.0] - 2026-12-07
 
 ### Added
