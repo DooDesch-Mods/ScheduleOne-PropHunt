@@ -84,6 +84,10 @@ namespace PropHunt.Patches
                     case "phjoin":    // test: spin up a PropHunt session as client
                         Core.DebugStartSession(false);
                         return false;
+                    case "phapps":    // test: hide the phone apps a round hides, without a round - phapps hide|show
+                        PhoneAppVisibility.Tick(args.Count > 1 && args[1].ToLower() == "hide");
+                        Core.Log.Msg($"phapps: {PhoneAppVisibility.HiddenCount} hidden");
+                        return false;
                     case "phstop":    // test: tear down the PropHunt session
                         Core.DebugStopSession();
                         return false;
