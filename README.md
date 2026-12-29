@@ -4,6 +4,8 @@
 
 **Download:** [Nexus Mods](https://www.nexusmods.com/schedule1/mods/2283) · [Thunderstore](https://thunderstore.io/c/schedule-i/p/DooDesch/PropHunt/) · [GitHub Releases](https://github.com/DooDesch-Mods/ScheduleOne-PropHunt/releases)
 
+> 🕕 **Updates on Thunderstore:** To avoid flooding Thunderstore with small releases, I upload there at most once a day, so it can be a bit behind. If you want the newest version right away, get it from [Nexus Mods](https://www.nexusmods.com/schedule1/mods/2283) or [GitHub](https://github.com/DooDesch-Mods/ScheduleOne-PropHunt/releases/latest).
+
 📖 **Documentation:** [docs.doodesch.de/mods/prophunt/](https://docs.doodesch.de/mods/prophunt/)
 
 > A multiplayer prop-hunt gamemode for Schedule I - as far as I know the first prop hunt for
